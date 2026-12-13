@@ -1,0 +1,103 @@
+{
+  "@@locale": "en",
+  "appTitle": "HabitSpark",
+  "@appTitle": {
+    "description": "Application name"
+  },
+  "navToday": "Today",
+  "@navToday": {
+    "description": "Bottom navigation label for Today tab"
+  },
+  "navProgress": "Progress",
+  "@navProgress": {
+    "description": "Bottom navigation label for Progress tab"
+  },
+  "navAvatar": "Avatar",
+  "@navAvatar": {
+    "description": "Bottom navigation label for Avatar tab"
+  },
+  "navSettings": "Settings",
+  "@navSettings": {
+    "description": "Bottom navigation label for Settings tab"
+  },
+  "todayTitle": "Today",
+  "@todayTitle": {
+    "description": "App bar title on the Today screen"
+  },
+  "todayPlaceholderTitle": "Your daily habits will appear here",
+  "@todayPlaceholderTitle": {
+    "description": "Placeholder heading on the Today screen"
+  },
+  "todayPlaceholderSubtitle": "Track full completions or use the 2-minute rule to keep your streak alive and earn tokens.",
+  "@todayPlaceholderSubtitle": {
+    "description": "Placeholder subtitle on the Today screen"
+  },
+  "progressTitle": "Progress",
+  "@progressTitle": {
+    "description": "App bar title on the Progress screen"
+  },
+  "progressPlaceholderTitle": "Activity heatmap & streaks",
+  "@progressPlaceholderTitle": {
+    "description": "Placeholder heading on the Progress screen"
+  },
+  "progressPlaceholderSubtitle": "Your consistency grid, current streak, and best streak will be tracked here.",
+  "@progressPlaceholderSubtitle": {
+    "description": "Placeholder subtitle on the Progress screen"
+  },
+  "avatarTitle": "Avatar",
+  "@avatarTitle": {
+    "description": "App bar title on the Avatar screen"
+  },
+  "avatarPlaceholderTitle": "Avatar & Shop",
+  "@avatarPlaceholderTitle": {
+    "description": "Placeholder heading on the Avatar screen"
+  },
+  "avatarPlaceholderSubtitle": "Spend earned tokens and unlock milestone items to customize your avatar.",
+  "@avatarPlaceholderSubtitle": {
+    "description": "Placeholder subtitle on the Avatar screen"
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "App bar title on the Settings screen"
+  },
+  "settingsAppearanceSection": "Appearance",
+  "@settingsAppearanceSection": {
+    "description": "Section header for appearance settings"
+  },
+  "settingsThemeLabel": "Theme",
+  "@settingsThemeLabel": {
+    "description": "Label for theme mode selector"
+  },
+  "settingsThemeSystem": "System",
+  "@settingsThemeSystem": {
+    "description": "Option to follow system theme"
+  },
+  "settingsThemeLight": "Light",
+  "@settingsThemeLight": {
+    "description": "Option for light theme"
+  },
+  "settingsThemeDark": "Dark",
+  "@settingsThemeDark": {
+    "description": "Option for dark theme"
+  },
+  "settingsLanguageSection": "Language",
+  "@settingsLanguageSection": {
+    "description": "Section header for language settings"
+  },
+  "settingsLanguageLabel": "App language",
+  "@settingsLanguageLabel": {
+    "description": "Label for language selector"
+  },
+  "settingsLanguageSystem": "System",
+  "@settingsLanguageSystem": {
+    "description": "Option to follow system language"
+  },
+  "settingsLanguageUkrainian": "Українська",
+  "@settingsLanguageUkrainian": {
+    "description": "Native name for Ukrainian language option"
+  },
+  "settingsLanguageEnglish": "English",
+  "@settingsLanguageEnglish": {
+    "description": "Native name for English language option"
+  }
+}
