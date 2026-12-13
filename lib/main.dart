@@ -1,7 +1,9 @@
 import 'package:habit_spark/app.dart';
+import 'package:habit_spark/features/settings/settings_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const HabitSparkApp());
+  final settingsController = await SettingsController.create();
+  runApp(HabitSparkApp(settingsController: settingsController));
 }

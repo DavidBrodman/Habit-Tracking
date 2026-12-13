@@ -1,4 +1,5 @@
 import 'package:habit_spark/core/l10n/l10n_extension.dart';
+import 'package:habit_spark/features/onboarding/onboarding_stories_dialog.dart';
 import 'package:habit_spark/features/settings/settings_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -95,6 +96,22 @@ class SettingsScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 24),
+          _SettingsSectionHeader(title: l10n.settingsTutorialSection),
+          const SizedBox(height: 8),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              leading: Icon(
+                Icons.auto_stories_rounded,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              title: Text(l10n.settingsReplayOnboarding),
+              subtitle: Text(l10n.settingsReplayOnboardingSubtitle),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => showOnboardingStories(context),
+            ),
+          ),
         ],
       ),
     );
@@ -112,9 +129,9 @@ class _SettingsSectionHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Text(
         title,
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w600,
-        ),
+        style: Theme.of(
+          context,
+        ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
       ),
     );
   }
@@ -145,10 +162,7 @@ class _SettingsOptionTile extends StatelessWidget {
       title: Text(
         title,
         style: selected
-            ? TextStyle(
-                color: colorScheme.primary,
-                fontWeight: FontWeight.w600,
-              )
+            ? TextStyle(color: colorScheme.primary, fontWeight: FontWeight.w600)
             : null,
       ),
       trailing: Icon(

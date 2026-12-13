@@ -136,56 +136,51 @@ class HabitsController extends ChangeNotifier {
   }
 
   Future<void> deleteHabit(String habitId) async {
-    await _repository.archiveHabit(habitId);
+    await _repository.deleteHabit(habitId);
     _allHabits = _allHabits.where((habit) => habit.id != habitId).toList();
     _todayCompletions = Map<String, HabitCompletion>.from(_todayCompletions)
       ..remove(habitId);
     _safeNotify();
   }
 
-  Future<CompletionUpdateResult> toggleFullCompletion(String habitId) {
-    final current = completionForToday(habitId);
-    final target = current == CompletionType.full
-        ? CompletionType.none
-        : CompletionType.full;
-    return _setCompletion(habitId: habitId, newType: target);
+  Future<CompletionUpdateResult> completeTwoMinute(String habitId) {
+    return _complete(habitId: habitId, targetType: CompletionType.twoMinute);
   }
 
-  Future<CompletionUpdateResult> toggleTwoMinuteCompletion(String habitId) {
-    final current = completionForToday(habitId);
-    final target = current == CompletionType.twoMinute
-        ? CompletionType.none
-        : CompletionType.twoMinute;
-    return _setCompletion(habitId: habitId, newType: target);
+  Future<CompletionUpdateResult> completeFull(String habitId) {
+    return _complete(habitId: habitId, targetType: CompletionType.full);
   }
 
-  Future<CompletionUpdateResult> _setCompletion({
+  Future<CompletionUpdateResult> _complete({
     required String habitId,
-    required CompletionType newType,
+    required CompletionType targetType,
   }) async {
     final dateKey = todayKey;
-    final result = await _repository.setCompletion(
+    final previousType = completionForToday(habitId);
+    final result = await _repository.completeHabit(
       habitId: habitId,
       dateKey: dateKey,
-      newType: newType,
+      targetType: targetType,
     );
+
+    if (!result.wasUpdated) {
+      return result;
+    }
 
     final updatedCompletions = Map<String, HabitCompletion>.from(
       _todayCompletions,
     );
-
-    if (result.newType == CompletionType.none) {
-      updatedCompletions.remove(habitId);
-    } else {
-      updatedCompletions[habitId] = HabitCompletion(
-        id: '${habitId}_$dateKey',
-        habitId: habitId,
-        dateKey: dateKey,
-        type: result.newType,
-        tokensAwarded: result.newType.tokens,
-        updatedAt: _nowProvider(),
-      );
-    }
+    updatedCompletions[habitId] = HabitCompletion(
+      id: '${habitId}_$dateKey',
+      habitId: habitId,
+      dateKey: dateKey,
+      type: result.newType,
+      tokensAwarded: result.newType.tokens,
+      updatedAt: _nowProvider(),
+      upgradedFromTwoMinute:
+          previousType == CompletionType.twoMinute &&
+          result.newType == CompletionType.full,
+    );
 
     _todayCompletions = updatedCompletions;
     _tokenBalance = result.newTokenBalance;

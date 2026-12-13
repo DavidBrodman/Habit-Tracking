@@ -9,18 +9,16 @@ class HabitTodayCard extends StatefulWidget {
     super.key,
     required this.habit,
     required this.completionType,
-    required this.onToggleFull,
-    required this.onToggleTwoMinute,
-    required this.onEdit,
+    required this.onCompleteTwoMinute,
+    required this.onCompleteFull,
     this.lastTokenDelta,
     this.tokenDeltaEventId = 0,
   });
 
   final Habit habit;
   final CompletionType completionType;
-  final VoidCallback onToggleFull;
-  final VoidCallback onToggleTwoMinute;
-  final VoidCallback onEdit;
+  final VoidCallback onCompleteTwoMinute;
+  final VoidCallback onCompleteFull;
   final int? lastTokenDelta;
   final int tokenDeltaEventId;
 
@@ -50,13 +48,13 @@ class _HabitTodayCardState extends State<HabitTodayCard>
       TweenSequenceItem(
         tween: Tween<double>(
           begin: 1.0,
-          end: 1.03,
+          end: 1.025,
         ).chain(CurveTween(curve: Curves.easeOut)),
         weight: 45,
       ),
       TweenSequenceItem(
         tween: Tween<double>(
-          begin: 1.03,
+          begin: 1.025,
           end: 1.0,
         ).chain(CurveTween(curve: Curves.easeIn)),
         weight: 55,
@@ -123,7 +121,7 @@ class _HabitTodayCardState extends State<HabitTodayCard>
     final cardBackground = isFull
         ? accentColor.withValues(alpha: 0.12)
         : isTwoMinute
-        ? colorScheme.tertiaryContainer.withValues(alpha: 0.35)
+        ? colorScheme.tertiaryContainer.withValues(alpha: 0.32)
         : colorScheme.surface;
 
     final borderColor = isFull
@@ -148,109 +146,147 @@ class _HabitTodayCardState extends State<HabitTodayCard>
                 width: isCompleted ? 1.5 : 1,
               ),
             ),
-            child: Material(
-              type: MaterialType.transparency,
-              borderRadius: BorderRadius.circular(16),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: widget.onToggleFull,
-                onLongPress: widget.onToggleTwoMinute,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      _CompletionIndicator(
-                        iconData: iconData,
-                        accentColor: accentColor,
-                        completionType: widget.completionType,
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    _CompletionIndicator(
+                      iconData: iconData,
+                      accentColor: accentColor,
+                      completionType: widget.completionType,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.habit.title,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              decoration: isFull
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                              color: isFull
+                                  ? colorScheme.onSurfaceVariant
+                                  : colorScheme.onSurface,
+                            ),
+                          ),
+                          if (widget.habit.hasHabitStack) ...[
+                            const SizedBox(height: 3),
                             Text(
-                              widget.habit.title,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                decoration: isFull
-                                    ? TextDecoration.lineThrough
-                                    : null,
-                                color: isFull
-                                    ? colorScheme.onSurfaceVariant
-                                    : colorScheme.onSurface,
+                              l10n.todayHabitStackDisplay(
+                                widget.habit.habitStackAnchor!,
+                              ),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
                               ),
                             ),
-                            if (widget.habit.hasHabitStack) ...[
-                              const SizedBox(height: 3),
-                              Text(
-                                l10n.todayHabitStackDisplay(
-                                  widget.habit.habitStackAnchor!,
-                                ),
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                            if (widget.habit.hasTwoMinuteRule) ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                l10n.todayTwoMinuteHint(
-                                  widget.habit.twoMinuteRule!,
-                                ),
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: isTwoMinute
-                                      ? colorScheme.tertiary
-                                      : colorScheme.onSurfaceVariant,
-                                  fontWeight: isTwoMinute
-                                      ? FontWeight.w600
-                                      : null,
-                                ),
-                              ),
-                            ],
-                            if (isCompleted) ...[
-                              const SizedBox(height: 6),
-                              _StatusChip(
-                                label: isFull
-                                    ? l10n.todayCompletedBadge
-                                    : l10n.todayTwoMinuteCompletedBadge,
-                                color: isFull
-                                    ? accentColor
-                                    : colorScheme.tertiary,
-                                icon: isFull
-                                    ? Icons.check_rounded
-                                    : Icons.bolt_rounded,
-                              ),
-                            ],
                           ],
+                          if (widget.habit.hasTwoMinuteRule) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              l10n.todayTwoMinuteHint(
+                                widget.habit.twoMinuteRule!,
+                              ),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: isTwoMinute
+                                    ? colorScheme.tertiary
+                                    : colorScheme.onSurfaceVariant,
+                                fontWeight: isTwoMinute
+                                    ? FontWeight.w600
+                                    : null,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (isFull)
+                  _LockedCompletedBanner(
+                    label: l10n.todayCompletedLockedBadge,
+                    accentColor: accentColor,
+                  )
+                else
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: isTwoMinute
+                              ? null
+                              : widget.onCompleteTwoMinute,
+                          icon: Icon(
+                            isTwoMinute
+                                ? Icons.check_rounded
+                                : Icons.bolt_rounded,
+                            size: 18,
+                          ),
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              isTwoMinute
+                                  ? l10n.todayTwoMinuteDoneLabel
+                                  : l10n.todayTwoMinuteActionButton,
+                              maxLines: 1,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 10,
+                            ),
+                            side: BorderSide(
+                              color: isTwoMinute
+                                  ? colorScheme.tertiary.withValues(alpha: 0.5)
+                                  : colorScheme.outline,
+                            ),
+                            foregroundColor: colorScheme.tertiary,
+                            disabledForegroundColor: colorScheme.tertiary,
+                            disabledBackgroundColor: colorScheme
+                                .tertiaryContainer
+                                .withValues(alpha: 0.5),
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Tooltip(
-                        message: l10n.todayTwoMinuteTooltip,
-                        child: _TwoMinuteMiniButton(
-                          label: l10n.todayTwoMinuteButton,
-                          selected: isTwoMinute,
-                          onPressed: widget.onToggleTwoMinute,
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: widget.onCompleteFull,
+                          icon: const Icon(Icons.check_rounded, size: 18),
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              isTwoMinute
+                                  ? l10n.todayUpgradeFullActionButton
+                                  : l10n.todayFullActionButton,
+                              maxLines: 1,
+                            ),
+                          ),
+                          style: FilledButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 10,
+                            ),
+                            backgroundColor: accentColor,
+                            foregroundColor: Colors.white,
+                          ),
                         ),
-                      ),
-                      IconButton(
-                        tooltip: l10n.todayEditHabitTooltip,
-                        icon: const Icon(Icons.edit_outlined, size: 20),
-                        visualDensity: VisualDensity.compact,
-                        onPressed: widget.onEdit,
                       ),
                     ],
                   ),
-                ),
-              ),
+              ],
             ),
           ),
           if (_visibleDelta != null)
             Positioned(
-              top: 6,
-              right: 52,
+              top: 8,
+              right: 14,
               child: IgnorePointer(
                 child: AnimatedBuilder(
                   animation: _deltaController,
@@ -271,6 +307,42 @@ class _HabitTodayCardState extends State<HabitTodayCard>
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LockedCompletedBanner extends StatelessWidget {
+  const _LockedCompletedBanner({
+    required this.label,
+    required this.accentColor,
+  });
+
+  final String label;
+  final Color accentColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: accentColor.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.lock_outline_rounded, size: 16, color: accentColor),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: accentColor,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
@@ -338,100 +410,6 @@ class _CompletionIndicator extends StatelessWidget {
   }
 }
 
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({
-    required this.label,
-    required this.color,
-    required this.icon,
-  });
-
-  final String label;
-  final Color color;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: color),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TwoMinuteMiniButton extends StatelessWidget {
-  const _TwoMinuteMiniButton({
-    required this.label,
-    required this.selected,
-    required this.onPressed,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return InkWell(
-      onTap: onPressed,
-      borderRadius: BorderRadius.circular(999),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: selected
-              ? colorScheme.tertiary
-              : colorScheme.surfaceContainerHighest.withValues(alpha: 0.7),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: selected ? colorScheme.tertiary : colorScheme.outlineVariant,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.bolt_rounded,
-              size: 14,
-              color: selected
-                  ? colorScheme.onTertiary
-                  : colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(width: 3),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: selected
-                    ? colorScheme.onTertiary
-                    : colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _FloatingTokenBadge extends StatelessWidget {
   const _FloatingTokenBadge({required this.delta});
 
@@ -441,15 +419,11 @@ class _FloatingTokenBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
-    final isPositive = delta > 0;
-    final text = isPositive
-        ? l10n.todayTokenDeltaPositive(delta)
-        : l10n.todayTokenDeltaNegative(delta.abs());
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: isPositive ? colorScheme.primary : colorScheme.errorContainer,
+        color: colorScheme.primary,
         borderRadius: BorderRadius.circular(999),
         boxShadow: [
           BoxShadow(
@@ -462,20 +436,12 @@ class _FloatingTokenBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.stars_rounded,
-            size: 14,
-            color: isPositive
-                ? colorScheme.onPrimary
-                : colorScheme.onErrorContainer,
-          ),
+          Icon(Icons.stars_rounded, size: 14, color: colorScheme.onPrimary),
           const SizedBox(width: 4),
           Text(
-            text,
+            l10n.todayTokenDeltaPositive(delta),
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: isPositive
-                  ? colorScheme.onPrimary
-                  : colorScheme.onErrorContainer,
+              color: colorScheme.onPrimary,
               fontWeight: FontWeight.w700,
             ),
           ),

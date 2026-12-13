@@ -257,11 +257,59 @@ abstract class AppLocalizations {
   /// **'2 min: {rule}'**
   String todayTwoMinuteHint(String rule);
 
-  /// Short hint explaining full vs 2-minute completion gestures
+  /// Short hint explaining swipe gestures on habit cards
   ///
   /// In en, this message translates to:
-  /// **'Tap to complete (+10) • Hold or tap 2 min (+5)'**
+  /// **'Swipe right to edit • Swipe left to delete'**
   String get todayGestureHint;
+
+  /// Swipe right background label to edit habit
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get todaySwipeEditLabel;
+
+  /// Swipe left background label to delete habit
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get todaySwipeDeleteLabel;
+
+  /// Explicit button label for 2-minute rule completion
+  ///
+  /// In en, this message translates to:
+  /// **'2 min (+5)'**
+  String get todayTwoMinuteActionButton;
+
+  /// Button label after 2-minute completion is marked
+  ///
+  /// In en, this message translates to:
+  /// **'2 min done'**
+  String get todayTwoMinuteDoneLabel;
+
+  /// Explicit button label for full completion
+  ///
+  /// In en, this message translates to:
+  /// **'Full (+10)'**
+  String get todayFullActionButton;
+
+  /// Button label to upgrade from 2-minute rule to full completion
+  ///
+  /// In en, this message translates to:
+  /// **'Finish (+5)'**
+  String get todayUpgradeFullActionButton;
+
+  /// Status label when a habit is locked as fully completed today
+  ///
+  /// In en, this message translates to:
+  /// **'Completed for today'**
+  String get todayCompletedLockedBadge;
+
+  /// SnackBar notification when user earns the 2-day comeback bonus
+  ///
+  /// In en, this message translates to:
+  /// **'2-day comeback streak! Bonus +{bonus} tokens'**
+  String todayComebackBonusSnackBar(int bonus);
 
   /// App bar title when creating a habit
   ///
@@ -544,6 +592,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'English'**
   String get settingsLanguageEnglish;
+
+  /// Section header for tutorial replay in settings
+  ///
+  /// In en, this message translates to:
+  /// **'Guide'**
+  String get settingsTutorialSection;
+
+  /// Button label to replay the onboarding stories
+  ///
+  /// In en, this message translates to:
+  /// **'Show tutorial again'**
+  String get settingsReplayOnboarding;
+
+  /// Subtitle for replay onboarding button
+  ///
+  /// In en, this message translates to:
+  /// **'Review 2-minute rule, tokens, swipes, and bonuses'**
+  String get settingsReplayOnboardingSubtitle;
+
+  /// Tooltip for closing onboarding
+  ///
+  /// In en, this message translates to:
+  /// **'Close tutorial'**
+  String get onboardingCloseTooltip;
+
+  /// Button to move to the next onboarding slide
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNextButton;
+
+  /// Button to finish onboarding on the last slide
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get onboardingDoneButton;
+
+  /// Hint text at the bottom of onboarding stories
+  ///
+  /// In en, this message translates to:
+  /// **'Tap left or right to switch slides'**
+  String get onboardingTapHint;
+
+  /// Title of onboarding slide 1
+  ///
+  /// In en, this message translates to:
+  /// **'The 2-Minute Rule'**
+  String get onboardingSlide1Title;
+
+  /// Body text of onboarding slide 1
+  ///
+  /// In en, this message translates to:
+  /// **'Low on energy or time? Tap the 2-minute button to do a tiny version of your habit and keep your momentum alive.'**
+  String get onboardingSlide1Body;
+
+  /// Highlight badge on onboarding slide 1
+  ///
+  /// In en, this message translates to:
+  /// **'+5 tokens'**
+  String get onboardingSlide1Badge;
+
+  /// Title of onboarding slide 2
+  ///
+  /// In en, this message translates to:
+  /// **'Earn Tokens Every Day'**
+  String get onboardingSlide2Title;
+
+  /// Body text of onboarding slide 2
+  ///
+  /// In en, this message translates to:
+  /// **'Earn +5 tokens for the 2-minute rule and +10 for full completion. Once fully done, your win is locked in for today!'**
+  String get onboardingSlide2Body;
+
+  /// Highlight badge on onboarding slide 2
+  ///
+  /// In en, this message translates to:
+  /// **'+10 tokens'**
+  String get onboardingSlide2Badge;
+
+  /// Title of onboarding slide 3
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Card Swipes'**
+  String get onboardingSlide3Title;
+
+  /// Body text of onboarding slide 3
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe a habit right to edit its details, or swipe left to remove it with a confirmation dialog.'**
+  String get onboardingSlide3Body;
+
+  /// Visual chip explaining right swipe
+  ///
+  /// In en, this message translates to:
+  /// **'Right -> Edit'**
+  String get onboardingSlide3EditChip;
+
+  /// Visual chip explaining left swipe
+  ///
+  /// In en, this message translates to:
+  /// **'Left <- Delete'**
+  String get onboardingSlide3DeleteChip;
+
+  /// Title of onboarding slide 4
+  ///
+  /// In en, this message translates to:
+  /// **'Comeback Bonus'**
+  String get onboardingSlide4Title;
+
+  /// Body text of onboarding slide 4
+  ///
+  /// In en, this message translates to:
+  /// **'Started with 2 minutes and came back later to finish fully? Do this 2 days in a row for an extra +5 bonus tokens!'**
+  String get onboardingSlide4Body;
+
+  /// Highlight badge on onboarding slide 4
+  ///
+  /// In en, this message translates to:
+  /// **'+5 bonus'**
+  String get onboardingSlide4Badge;
 }
 
 class _AppLocalizationsDelegate

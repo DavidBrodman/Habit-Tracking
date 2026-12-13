@@ -6,7 +6,7 @@ class HabitDatabase {
     : _factory = factory ?? databaseFactory;
 
   static const String _databaseName = 'habit_spark.db';
-  static const int _databaseVersion = 1;
+  static const int _databaseVersion = 2;
 
   static const String habitsTable = 'habits';
   static const String completionsTable = 'habit_completions';
@@ -34,6 +34,7 @@ class HabitDatabase {
           await db.execute('PRAGMA foreign_keys = ON');
         },
         onCreate: _onCreate,
+        onUpgrade: _onUpgrade,
       ),
     );
 
@@ -64,6 +65,7 @@ class HabitDatabase {
         completion_type TEXT NOT NULL,
         tokens_awarded INTEGER NOT NULL,
         updated_at INTEGER NOT NULL,
+        upgraded_from_two_minute INTEGER NOT NULL DEFAULT 0,
         UNIQUE(habit_id, date_key),
         FOREIGN KEY (habit_id) REFERENCES $habitsTable (id) ON DELETE CASCADE
       )
@@ -78,6 +80,7 @@ class HabitDatabase {
       CREATE TABLE $userStatsTable (
         id INTEGER PRIMARY KEY CHECK (id = 1),
         token_balance INTEGER NOT NULL DEFAULT 0,
+        last_comeback_bonus_date TEXT,
         updated_at INTEGER NOT NULL
       )
     ''');
@@ -85,8 +88,22 @@ class HabitDatabase {
     await db.insert(userStatsTable, {
       'id': 1,
       'token_balance': 0,
+      'last_comeback_bonus_date': null,
       'updated_at': DateTime.now().millisecondsSinceEpoch,
     });
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute('''
+        ALTER TABLE $completionsTable
+        ADD COLUMN upgraded_from_two_minute INTEGER NOT NULL DEFAULT 0
+      ''');
+      await db.execute('''
+        ALTER TABLE $userStatsTable
+        ADD COLUMN last_comeback_bonus_date TEXT
+      ''');
+    }
   }
 
   Future<void> close() async {

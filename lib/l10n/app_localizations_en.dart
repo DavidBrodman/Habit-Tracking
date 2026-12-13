@@ -112,8 +112,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get todayGestureHint =>
-      'Tap to complete (+10) • Hold or tap 2 min (+5)';
+  String get todayGestureHint => 'Swipe right to edit • Swipe left to delete';
+
+  @override
+  String get todaySwipeEditLabel => 'Edit';
+
+  @override
+  String get todaySwipeDeleteLabel => 'Delete';
+
+  @override
+  String get todayTwoMinuteActionButton => '2 min (+5)';
+
+  @override
+  String get todayTwoMinuteDoneLabel => '2 min done';
+
+  @override
+  String get todayFullActionButton => 'Full (+10)';
+
+  @override
+  String get todayUpgradeFullActionButton => 'Finish (+5)';
+
+  @override
+  String get todayCompletedLockedBadge => 'Completed for today';
+
+  @override
+  String todayComebackBonusSnackBar(int bonus) {
+    return '2-day comeback streak! Bonus +$bonus tokens';
+  }
 
   @override
   String get habitFormCreateTitle => 'New habit';
@@ -261,4 +286,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get settingsTutorialSection => 'Guide';
+
+  @override
+  String get settingsReplayOnboarding => 'Show tutorial again';
+
+  @override
+  String get settingsReplayOnboardingSubtitle =>
+      'Review 2-minute rule, tokens, swipes, and bonuses';
+
+  @override
+  String get onboardingCloseTooltip => 'Close tutorial';
+
+  @override
+  String get onboardingNextButton => 'Next';
+
+  @override
+  String get onboardingDoneButton => 'Get started';
+
+  @override
+  String get onboardingTapHint => 'Tap left or right to switch slides';
+
+  @override
+  String get onboardingSlide1Title => 'The 2-Minute Rule';
+
+  @override
+  String get onboardingSlide1Body =>
+      'Low on energy or time? Tap the 2-minute button to do a tiny version of your habit and keep your momentum alive.';
+
+  @override
+  String get onboardingSlide1Badge => '+5 tokens';
+
+  @override
+  String get onboardingSlide2Title => 'Earn Tokens Every Day';
+
+  @override
+  String get onboardingSlide2Body =>
+      'Earn +5 tokens for the 2-minute rule and +10 for full completion. Once fully done, your win is locked in for today!';
+
+  @override
+  String get onboardingSlide2Badge => '+10 tokens';
+
+  @override
+  String get onboardingSlide3Title => 'Quick Card Swipes';
+
+  @override
+  String get onboardingSlide3Body =>
+      'Swipe a habit right to edit its details, or swipe left to remove it with a confirmation dialog.';
+
+  @override
+  String get onboardingSlide3EditChip => 'Right -> Edit';
+
+  @override
+  String get onboardingSlide3DeleteChip => 'Left <- Delete';
+
+  @override
+  String get onboardingSlide4Title => 'Comeback Bonus';
+
+  @override
+  String get onboardingSlide4Body =>
+      'Started with 2 minutes and came back later to finish fully? Do this 2 days in a row for an extra +5 bonus tokens!';
+
+  @override
+  String get onboardingSlide4Badge => '+5 bonus';
 }

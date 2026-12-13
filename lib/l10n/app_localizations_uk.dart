@@ -115,7 +115,33 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get todayGestureHint =>
-      'Тап — повне (+10) • Утримання або «2 хв» (+5)';
+      'Свайп праворуч — редагувати • Ліворуч — видалити';
+
+  @override
+  String get todaySwipeEditLabel => 'Редагувати';
+
+  @override
+  String get todaySwipeDeleteLabel => 'Видалити';
+
+  @override
+  String get todayTwoMinuteActionButton => '2 хв (+5)';
+
+  @override
+  String get todayTwoMinuteDoneLabel => '2 хв зроблено';
+
+  @override
+  String get todayFullActionButton => 'Повністю (+10)';
+
+  @override
+  String get todayUpgradeFullActionButton => 'Доробити (+5)';
+
+  @override
+  String get todayCompletedLockedBadge => 'Виконано на сьогодні';
+
+  @override
+  String todayComebackBonusSnackBar(int bonus) {
+    return '2 дні поспіль довиконання! Бонус +$bonus токенів';
+  }
 
   @override
   String get habitFormCreateTitle => 'Нова звичка';
@@ -263,4 +289,70 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get settingsTutorialSection => 'Навчання';
+
+  @override
+  String get settingsReplayOnboarding => 'Показати навчання знову';
+
+  @override
+  String get settingsReplayOnboardingSubtitle =>
+      'Правило 2 хвилин, токени, свайпи та бонуси';
+
+  @override
+  String get onboardingCloseTooltip => 'Закрити навчання';
+
+  @override
+  String get onboardingNextButton => 'Далі';
+
+  @override
+  String get onboardingDoneButton => 'Почати';
+
+  @override
+  String get onboardingTapHint =>
+      'Торкніться зліва або справа, щоб перемикати слайди';
+
+  @override
+  String get onboardingSlide1Title => 'Правило 2 хвилин';
+
+  @override
+  String get onboardingSlide1Body =>
+      'Бракує сил чи часу? Натисніть «2 хв», щоб виконати мінімальну версію звички та зберегти щоденний ритм.';
+
+  @override
+  String get onboardingSlide1Badge => '+5 токенів';
+
+  @override
+  String get onboardingSlide2Title => 'Система токенів';
+
+  @override
+  String get onboardingSlide2Body =>
+      'Отримуйте +5 токенів за правило 2 хвилин та +10 за повне виконання. Після повного виконання результат фіксується на сьогодні!';
+
+  @override
+  String get onboardingSlide2Badge => '+10 токенів';
+
+  @override
+  String get onboardingSlide3Title => 'Швидкі свайпи на картках';
+
+  @override
+  String get onboardingSlide3Body =>
+      'Свайпніть картку звички праворуч, щоб відкрити редагування, або ліворуч — щоб видалити її з підтвердженням.';
+
+  @override
+  String get onboardingSlide3EditChip => 'Праворуч -> Редагувати';
+
+  @override
+  String get onboardingSlide3DeleteChip => 'Ліворуч <- Видалити';
+
+  @override
+  String get onboardingSlide4Title => 'Бонус за повернення';
+
+  @override
+  String get onboardingSlide4Body =>
+      'Почали з 2 хвилин, а пізніше повернулися і доробили повністю? Зробіть так 2 дні поспіль — і отримаєте бонус +5 токенів!';
+
+  @override
+  String get onboardingSlide4Badge => '+5 бонус';
 }

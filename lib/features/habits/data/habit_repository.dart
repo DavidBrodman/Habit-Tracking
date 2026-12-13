@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:habit_spark/features/habits/data/habit_database.dart';
 import 'package:habit_spark/features/habits/models/habit.dart';
 import 'package:habit_spark/features/habits/models/habit_completion.dart';
@@ -9,15 +7,21 @@ class CompletionUpdateResult {
   const CompletionUpdateResult({
     required this.newType,
     required this.tokenDelta,
+    required this.bonusTokens,
     required this.newTokenBalance,
+    required this.wasUpdated,
   });
 
   final CompletionType newType;
   final int tokenDelta;
+  final int bonusTokens;
   final int newTokenBalance;
+  final bool wasUpdated;
 }
 
 abstract class HabitRepository {
+  static const int comebackBonusTokens = 5;
+
   Future<List<Habit>> getActiveHabits();
 
   Future<Map<String, HabitCompletion>> getCompletionsForDate(String dateKey);
@@ -26,12 +30,12 @@ abstract class HabitRepository {
 
   Future<Habit> saveHabit(Habit habit);
 
-  Future<void> archiveHabit(String habitId);
+  Future<void> deleteHabit(String habitId);
 
-  Future<CompletionUpdateResult> setCompletion({
+  Future<CompletionUpdateResult> completeHabit({
     required String habitId,
     required String dateKey,
-    required CompletionType newType,
+    required CompletionType targetType,
   });
 
   Future<void> close();
@@ -98,21 +102,20 @@ class SqliteHabitRepository implements HabitRepository {
   }
 
   @override
-  Future<void> archiveHabit(String habitId) async {
+  Future<void> deleteHabit(String habitId) async {
     final db = await _database.database;
-    await db.update(
+    await db.delete(
       HabitDatabase.habitsTable,
-      {'is_archived': 1, 'updated_at': DateTime.now().millisecondsSinceEpoch},
       where: 'id = ?',
       whereArgs: [habitId],
     );
   }
 
   @override
-  Future<CompletionUpdateResult> setCompletion({
+  Future<CompletionUpdateResult> completeHabit({
     required String habitId,
     required String dateKey,
-    required CompletionType newType,
+    required CompletionType targetType,
   }) async {
     final db = await _database.database;
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -125,32 +128,11 @@ class SqliteHabitRepository implements HabitRepository {
         limit: 1,
       );
 
-      final previousTokens = existingRows.isEmpty
-          ? 0
-          : existingRows.first['tokens_awarded']! as int;
-      final newTokens = newType.tokens;
-      final tokenDelta = newTokens - previousTokens;
-
-      if (newType == CompletionType.none) {
-        await txn.delete(
-          HabitDatabase.completionsTable,
-          where: 'habit_id = ? AND date_key = ?',
-          whereArgs: [habitId, dateKey],
-        );
-      } else {
-        await txn.insert(
-          HabitDatabase.completionsTable,
-          {
-            'id': '${habitId}_$dateKey',
-            'habit_id': habitId,
-            'date_key': dateKey,
-            'completion_type': newType.storageValue,
-            'tokens_awarded': newTokens,
-            'updated_at': now,
-          },
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
-      }
+      final existingType = existingRows.isEmpty
+          ? CompletionType.none
+          : CompletionType.fromStorage(
+              existingRows.first['completion_type']! as String,
+            );
 
       final statsRows = await txn.query(
         HabitDatabase.userStatsTable,
@@ -162,27 +144,96 @@ class SqliteHabitRepository implements HabitRepository {
       final currentBalance = statsRows.isEmpty
           ? 0
           : statsRows.first['token_balance']! as int;
-      final updatedBalance = math.max(0, currentBalance + tokenDelta);
+      final lastBonusDate = statsRows.isEmpty
+          ? null
+          : statsRows.first['last_comeback_bonus_date'] as String?;
+
+      // Only monotonic forward transitions are allowed:
+      // none -> twoMinute (+5), none -> full (+10), twoMinute -> full (+5 + optional bonus).
+      final isValidTransition = switch ((existingType, targetType)) {
+        (CompletionType.none, CompletionType.twoMinute) => true,
+        (CompletionType.none, CompletionType.full) => true,
+        (CompletionType.twoMinute, CompletionType.full) => true,
+        _ => false,
+      };
+
+      if (!isValidTransition) {
+        return CompletionUpdateResult(
+          newType: existingType,
+          tokenDelta: 0,
+          bonusTokens: 0,
+          newTokenBalance: currentBalance,
+          wasUpdated: false,
+        );
+      }
+
+      final isUpgradeFromTwoMinute =
+          existingType == CompletionType.twoMinute &&
+          targetType == CompletionType.full;
+      final baseDelta = targetType.tokens - existingType.tokens;
+
+      var bonusTokens = 0;
+      var updatedLastBonusDate = lastBonusDate;
+
+      if (isUpgradeFromTwoMinute && lastBonusDate != dateKey) {
+        final yesterdayKey = previousDateKey(dateKey);
+        final yesterdayUpgrades = await txn.query(
+          HabitDatabase.completionsTable,
+          columns: ['id'],
+          where: 'date_key = ? AND upgraded_from_two_minute = 1',
+          whereArgs: [yesterdayKey],
+          limit: 1,
+        );
+
+        if (yesterdayUpgrades.isNotEmpty) {
+          bonusTokens = HabitRepository.comebackBonusTokens;
+          updatedLastBonusDate = dateKey;
+        }
+      }
+
+      await txn.insert(
+        HabitDatabase.completionsTable,
+        {
+          'id': '${habitId}_$dateKey',
+          'habit_id': habitId,
+          'date_key': dateKey,
+          'completion_type': targetType.storageValue,
+          'tokens_awarded': targetType.tokens,
+          'updated_at': now,
+          'upgraded_from_two_minute': isUpgradeFromTwoMinute ? 1 : 0,
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+
+      final totalDelta = baseDelta + bonusTokens;
+      final updatedBalance = currentBalance + totalDelta;
 
       if (statsRows.isEmpty) {
         await txn.insert(HabitDatabase.userStatsTable, {
           'id': 1,
           'token_balance': updatedBalance,
+          'last_comeback_bonus_date': updatedLastBonusDate,
           'updated_at': now,
         });
       } else {
         await txn.update(
           HabitDatabase.userStatsTable,
-          {'token_balance': updatedBalance, 'updated_at': now},
+          {
+            'token_balance': updatedBalance,
+            'last_comeback_bonus_date': updatedLastBonusDate,
+            'updated_at': now,
+          },
           where: 'id = ?',
           whereArgs: [1],
         );
       }
 
       return CompletionUpdateResult(
-        newType: newType,
-        tokenDelta: tokenDelta,
+        newType: targetType,
+        tokenDelta: totalDelta,
+        bonusTokens: bonusTokens,
         newTokenBalance: updatedBalance,
+        wasUpdated: true,
       );
     });
   }

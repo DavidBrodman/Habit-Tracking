@@ -39,15 +39,13 @@ void main() {
     );
   }
 
-  test('saves, updates, and archives habits while preserving tokens', () async {
+  test('saves, updates, and deletes habits while preserving tokens', () async {
     final habit = buildHabit();
     await repository.saveHabit(habit);
 
     var habits = await repository.getActiveHabits();
     expect(habits, hasLength(1));
     expect(habits.first.title, 'Read a book');
-    expect(habits.first.twoMinuteRule, 'Read 1 page');
-    expect(habits.first.habitStackAnchor, 'Morning coffee');
 
     final updated = habit.copyWith(title: 'Read 20 pages');
     await repository.saveHabit(updated);
@@ -55,104 +53,146 @@ void main() {
     habits = await repository.getActiveHabits();
     expect(habits.first.title, 'Read 20 pages');
 
-    await repository.setCompletion(
+    await repository.completeHabit(
       habitId: habit.id,
       dateKey: '2026-12-13',
-      newType: CompletionType.full,
+      targetType: CompletionType.full,
     );
     expect(await repository.getTokenBalance(), 10);
 
-    await repository.archiveHabit(habit.id);
+    await repository.deleteHabit(habit.id);
     expect(await repository.getActiveHabits(), isEmpty);
     expect(await repository.getTokenBalance(), 10);
   });
 
   test(
-    'accurately awards and deducts tokens across full, 2-min, and cancel transitions',
+    'enforces no cancellation and allows upgrading from 2-min to full',
     () async {
       final habit = buildHabit();
       await repository.saveHabit(habit);
       const todayKey = '2026-12-13';
 
-      // None -> Full (+10)
-      var result = await repository.setCompletion(
+      // None -> TwoMinute (+5)
+      var result = await repository.completeHabit(
         habitId: habit.id,
         dateKey: todayKey,
-        newType: CompletionType.full,
+        targetType: CompletionType.twoMinute,
       );
-      expect(result.tokenDelta, 10);
-      expect(result.newTokenBalance, 10);
-
-      // Full -> TwoMinute (-5 net)
-      result = await repository.setCompletion(
-        habitId: habit.id,
-        dateKey: todayKey,
-        newType: CompletionType.twoMinute,
-      );
-      expect(result.tokenDelta, -5);
+      expect(result.wasUpdated, isTrue);
+      expect(result.tokenDelta, 5);
+      expect(result.bonusTokens, 0);
       expect(result.newTokenBalance, 5);
 
-      // TwoMinute -> Full (+5 net)
-      result = await repository.setCompletion(
+      // Cannot repeat or cancel TwoMinute
+      result = await repository.completeHabit(
         habitId: habit.id,
         dateKey: todayKey,
-        newType: CompletionType.full,
+        targetType: CompletionType.twoMinute,
       );
-      expect(result.tokenDelta, 5);
-      expect(result.newTokenBalance, 10);
-
-      // Full -> None (-10)
-      result = await repository.setCompletion(
-        habitId: habit.id,
-        dateKey: todayKey,
-        newType: CompletionType.none,
-      );
-      expect(result.tokenDelta, -10);
-      expect(result.newTokenBalance, 0);
-      expect(await repository.getCompletionsForDate(todayKey), isEmpty);
-
-      // None -> TwoMinute (+5) -> None (-5)
-      result = await repository.setCompletion(
-        habitId: habit.id,
-        dateKey: todayKey,
-        newType: CompletionType.twoMinute,
-      );
-      expect(result.tokenDelta, 5);
+      expect(result.wasUpdated, isFalse);
+      expect(result.tokenDelta, 0);
       expect(result.newTokenBalance, 5);
 
-      result = await repository.setCompletion(
+      result = await repository.completeHabit(
         habitId: habit.id,
         dateKey: todayKey,
-        newType: CompletionType.none,
+        targetType: CompletionType.none,
       );
-      expect(result.tokenDelta, -5);
-      expect(result.newTokenBalance, 0);
+      expect(result.wasUpdated, isFalse);
+      expect(result.newTokenBalance, 5);
+
+      // Upgrade TwoMinute -> Full (+5)
+      result = await repository.completeHabit(
+        habitId: habit.id,
+        dateKey: todayKey,
+        targetType: CompletionType.full,
+      );
+      expect(result.wasUpdated, isTrue);
+      expect(result.tokenDelta, 5);
+      expect(result.bonusTokens, 0);
+      expect(result.newTokenBalance, 10);
+
+      // Locked once Full: cannot revert or re-award
+      for (final target in CompletionType.values) {
+        result = await repository.completeHabit(
+          habitId: habit.id,
+          dateKey: todayKey,
+          targetType: target,
+        );
+        expect(result.wasUpdated, isFalse);
+        expect(result.tokenDelta, 0);
+        expect(result.newTokenBalance, 10);
+      }
     },
   );
 
-  test('tracks completions independently across dates', () async {
-    final habit = buildHabit();
-    await repository.saveHabit(habit);
+  test(
+    'awards +5 comeback bonus once per day on 2 consecutive days of 2-min -> full upgrades',
+    () async {
+      final habitA = buildHabit(id: 'h1', title: 'Read');
+      final habitB = buildHabit(id: 'h2', title: 'Stretch');
+      await repository.saveHabit(habitA);
+      await repository.saveHabit(habitB);
 
-    await repository.setCompletion(
-      habitId: habit.id,
-      dateKey: '2026-12-12',
-      newType: CompletionType.full,
-    );
-    await repository.setCompletion(
-      habitId: habit.id,
-      dateKey: '2026-12-13',
-      newType: CompletionType.twoMinute,
-    );
+      // Day 1: 2-min (+5) -> full (+5), no bonus yet.
+      await repository.completeHabit(
+        habitId: habitA.id,
+        dateKey: '2026-12-12',
+        targetType: CompletionType.twoMinute,
+      );
+      var res = await repository.completeHabit(
+        habitId: habitA.id,
+        dateKey: '2026-12-12',
+        targetType: CompletionType.full,
+      );
+      expect(res.tokenDelta, 5);
+      expect(res.bonusTokens, 0);
+      expect(res.newTokenBalance, 10);
 
-    expect(await repository.getTokenBalance(), 15);
-    expect(
-      (await repository.getCompletionsForDate('2026-12-12'))[habit.id]?.type,
-      CompletionType.full,
-    );
-    expect(
-      (await repository.getCompletionsForDate('2026-12-13'))[habit.id]?.type,
-      CompletionType.twoMinute,
-    );
-  });
+      // Day 2: 2-min (+5) -> full (+5 + 5 bonus = +10).
+      await repository.completeHabit(
+        habitId: habitA.id,
+        dateKey: '2026-12-13',
+        targetType: CompletionType.twoMinute,
+      );
+      res = await repository.completeHabit(
+        habitId: habitA.id,
+        dateKey: '2026-12-13',
+        targetType: CompletionType.full,
+      );
+      expect(res.bonusTokens, 5);
+      expect(res.tokenDelta, 10);
+      expect(res.newTokenBalance, 25);
+
+      // Second habit upgraded on the same Day 2 should NOT double-award bonus.
+      await repository.completeHabit(
+        habitId: habitB.id,
+        dateKey: '2026-12-13',
+        targetType: CompletionType.twoMinute,
+      );
+      res = await repository.completeHabit(
+        habitId: habitB.id,
+        dateKey: '2026-12-13',
+        targetType: CompletionType.full,
+      );
+      expect(res.bonusTokens, 0);
+      expect(res.tokenDelta, 5);
+      expect(res.newTokenBalance, 35);
+
+      // Skipping Day 3 and upgrading on Day 4 yields no bonus.
+      await repository.completeHabit(
+        habitId: habitA.id,
+        dateKey: '2026-12-15',
+        targetType: CompletionType.twoMinute,
+      );
+      res = await repository.completeHabit(
+        habitId: habitA.id,
+        dateKey: '2026-12-15',
+        targetType: CompletionType.full,
+      );
+      expect(res.bonusTokens, 0);
+      expect(res.tokenDelta, 5);
+      expect(res.newTokenBalance, 45);
+    },
+  );
 }
