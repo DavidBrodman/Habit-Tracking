@@ -1,5 +1,7 @@
 import 'package:habit_spark/core/l10n/l10n_extension.dart';
 import 'package:habit_spark/core/theme/app_theme.dart';
+import 'package:habit_spark/features/habits/data/habit_repository.dart';
+import 'package:habit_spark/features/habits/habits_controller.dart';
 import 'package:habit_spark/features/navigation/main_shell.dart';
 import 'package:habit_spark/features/settings/settings_controller.dart';
 import 'package:habit_spark/l10n/app_localizations.dart';
@@ -7,23 +9,40 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class HabitSparkApp extends StatelessWidget {
-  const HabitSparkApp({super.key, this.settingsController});
+  const HabitSparkApp({
+    super.key,
+    this.settingsController,
+    this.habitsController,
+    this.habitRepository,
+  });
 
   final SettingsController? settingsController;
+  final HabitsController? habitsController;
+  final HabitRepository? habitRepository;
 
   @override
   Widget build(BuildContext context) {
-    final controller = settingsController;
-
-    if (controller != null) {
-      return ChangeNotifierProvider<SettingsController>.value(
-        value: controller,
-        child: const _HabitSparkMaterialApp(),
-      );
-    }
-
-    return ChangeNotifierProvider<SettingsController>(
-      create: (_) => SettingsController(),
+    return MultiProvider(
+      providers: [
+        if (settingsController != null)
+          ChangeNotifierProvider<SettingsController>.value(
+            value: settingsController!,
+          )
+        else
+          ChangeNotifierProvider<SettingsController>(
+            create: (_) => SettingsController(),
+          ),
+        if (habitsController != null)
+          ChangeNotifierProvider<HabitsController>.value(
+            value: habitsController!,
+          )
+        else
+          ChangeNotifierProvider<HabitsController>(
+            create: (_) => HabitsController(
+              repository: habitRepository ?? SqliteHabitRepository(),
+            )..load(),
+          ),
+      ],
       child: const _HabitSparkMaterialApp(),
     );
   }

@@ -32,6 +32,247 @@
   "@todayPlaceholderSubtitle": {
     "description": "Placeholder subtitle on the Today screen"
   },
+  "todayProgressLabel": "Daily progress",
+  "@todayProgressLabel": {
+    "description": "Label above the daily progress bar"
+  },
+  "todayProgressCount": "{completed} of {total} done",
+  "@todayProgressCount": {
+    "description": "Shows how many habits are completed today",
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "todayAllCompleted": "All habits completed for today!",
+  "@todayAllCompleted": {
+    "description": "Celebration label when all scheduled habits are done"
+  },
+  "todayEmptyTitle": "No habits yet",
+  "@todayEmptyTitle": {
+    "description": "Empty state heading when no habits exist"
+  },
+  "todayEmptySubtitle": "Tap + to create your first habit and start earning tokens.",
+  "@todayEmptySubtitle": {
+    "description": "Empty state subtitle when no habits exist"
+  },
+  "todayRestDayTitle": "Nothing scheduled for today",
+  "@todayRestDayTitle": {
+    "description": "Empty state heading when habits exist but none are scheduled today"
+  },
+  "todayRestDaySubtitle": "Enjoy your rest day or tap + to add a habit for today.",
+  "@todayRestDaySubtitle": {
+    "description": "Empty state subtitle when no habits are scheduled today"
+  },
+  "todayAddHabitTooltip": "Add habit",
+  "@todayAddHabitTooltip": {
+    "description": "Tooltip for floating action button to add a habit"
+  },
+  "todayEditHabitTooltip": "Edit habit",
+  "@todayEditHabitTooltip": {
+    "description": "Tooltip for edit button on a habit card"
+  },
+  "todayTokensLabel": "{count, plural, =1{{count} token} other{{count} tokens}}",
+  "@todayTokensLabel": {
+    "description": "Current user token balance with pluralization",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayTokenDeltaPositive": "+{amount}",
+  "@todayTokenDeltaPositive": {
+    "description": "Positive token delta popup text",
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "todayTokenDeltaNegative": "-{amount}",
+  "@todayTokenDeltaNegative": {
+    "description": "Negative token delta popup text",
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "todayTwoMinuteButton": "2 min",
+  "@todayTwoMinuteButton": {
+    "description": "Mini button label for 2-minute rule completion"
+  },
+  "todayTwoMinuteTooltip": "Complete with 2-minute rule (+5)",
+  "@todayTwoMinuteTooltip": {
+    "description": "Tooltip for 2-minute completion mini button"
+  },
+  "todayFullCompleteTooltip": "Mark full completion (+10)",
+  "@todayFullCompleteTooltip": {
+    "description": "Tooltip for full completion toggle"
+  },
+  "todayTwoMinuteCompletedBadge": "2-min rule",
+  "@todayTwoMinuteCompletedBadge": {
+    "description": "Badge text shown when habit is completed via 2-minute rule"
+  },
+  "todayCompletedBadge": "Done",
+  "@todayCompletedBadge": {
+    "description": "Badge text shown when habit is fully completed"
+  },
+  "todayHabitStackDisplay": "After {anchor}",
+  "@todayHabitStackDisplay": {
+    "description": "Habit stacking cue displayed on habit card",
+    "placeholders": {
+      "anchor": {
+        "type": "String"
+      }
+    }
+  },
+  "todayTwoMinuteHint": "2 min: {rule}",
+  "@todayTwoMinuteHint": {
+    "description": "2-minute rule description displayed on habit card",
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "todayGestureHint": "Tap to complete (+10) • Hold or tap 2 min (+5)",
+  "@todayGestureHint": {
+    "description": "Short hint explaining full vs 2-minute completion gestures"
+  },
+  "habitFormCreateTitle": "New habit",
+  "@habitFormCreateTitle": {
+    "description": "App bar title when creating a habit"
+  },
+  "habitFormEditTitle": "Edit habit",
+  "@habitFormEditTitle": {
+    "description": "App bar title when editing a habit"
+  },
+  "habitFormSaveButton": "Save",
+  "@habitFormSaveButton": {
+    "description": "Save action label on habit form"
+  },
+  "habitFormDeleteButton": "Delete habit",
+  "@habitFormDeleteButton": {
+    "description": "Delete button label on edit habit form"
+  },
+  "habitFormDeleteDialogTitle": "Delete habit?",
+  "@habitFormDeleteDialogTitle": {
+    "description": "Confirmation dialog title before deleting a habit"
+  },
+  "habitFormDeleteDialogBody": "This habit will be removed from your schedule. Your earned tokens will stay.",
+  "@habitFormDeleteDialogBody": {
+    "description": "Confirmation dialog body before deleting a habit"
+  },
+  "habitFormCancelButton": "Cancel",
+  "@habitFormCancelButton": {
+    "description": "Cancel button label in confirmation dialog"
+  },
+  "habitFormConfirmDeleteButton": "Delete",
+  "@habitFormConfirmDeleteButton": {
+    "description": "Confirm delete button label in confirmation dialog"
+  },
+  "habitFormNameLabel": "Habit name",
+  "@habitFormNameLabel": {
+    "description": "Text field label for habit title"
+  },
+  "habitFormNameHint": "e.g. Read a book",
+  "@habitFormNameHint": {
+    "description": "Hint text for habit title"
+  },
+  "habitFormNameRequired": "Please enter a habit name",
+  "@habitFormNameRequired": {
+    "description": "Validation error when habit name is empty"
+  },
+  "habitFormTwoMinuteLabel": "2-minute rule (optional)",
+  "@habitFormTwoMinuteLabel": {
+    "description": "Text field label for 2-minute rule"
+  },
+  "habitFormTwoMinuteHint": "e.g. Read 1 page",
+  "@habitFormTwoMinuteHint": {
+    "description": "Hint text for 2-minute rule"
+  },
+  "habitFormTwoMinuteHelper": "Minimal version for busy days (+5 tokens)",
+  "@habitFormTwoMinuteHelper": {
+    "description": "Helper text for 2-minute rule"
+  },
+  "habitFormStackLabel": "Habit stacking (optional)",
+  "@habitFormStackLabel": {
+    "description": "Text field label for habit stacking cue"
+  },
+  "habitFormStackHint": "e.g. Morning coffee",
+  "@habitFormStackHint": {
+    "description": "Hint text for habit stacking cue"
+  },
+  "habitFormStackHelper": "Existing habit that triggers this one",
+  "@habitFormStackHelper": {
+    "description": "Helper text for habit stacking cue"
+  },
+  "habitFormStackPreview": "After {anchor}, I will {habit}",
+  "@habitFormStackPreview": {
+    "description": "Live formula preview for habit stacking",
+    "placeholders": {
+      "anchor": {
+        "type": "String"
+      },
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "habitFormScheduleLabel": "Schedule",
+  "@habitFormScheduleLabel": {
+    "description": "Section label for weekday schedule picker"
+  },
+  "habitFormScheduleError": "Select at least one day",
+  "@habitFormScheduleError": {
+    "description": "Validation error when no weekdays are selected"
+  },
+  "habitFormEverydayLabel": "Every day",
+  "@habitFormEverydayLabel": {
+    "description": "Action chip to select all 7 days"
+  },
+  "habitFormColorLabel": "Color",
+  "@habitFormColorLabel": {
+    "description": "Section label for habit color picker"
+  },
+  "habitFormIconLabel": "Icon",
+  "@habitFormIconLabel": {
+    "description": "Section label for habit icon picker"
+  },
+  "weekdayShortMon": "Mon",
+  "@weekdayShortMon": {
+    "description": "Short label for Monday"
+  },
+  "weekdayShortTue": "Tue",
+  "@weekdayShortTue": {
+    "description": "Short label for Tuesday"
+  },
+  "weekdayShortWed": "Wed",
+  "@weekdayShortWed": {
+    "description": "Short label for Wednesday"
+  },
+  "weekdayShortThu": "Thu",
+  "@weekdayShortThu": {
+    "description": "Short label for Thursday"
+  },
+  "weekdayShortFri": "Fri",
+  "@weekdayShortFri": {
+    "description": "Short label for Friday"
+  },
+  "weekdayShortSat": "Sat",
+  "@weekdayShortSat": {
+    "description": "Short label for Saturday"
+  },
+  "weekdayShortSun": "Sun",
+  "@weekdayShortSun": {
+    "description": "Short label for Sunday"
+  },
   "progressTitle": "Progress",
   "@progressTitle": {
     "description": "App bar title on the Progress screen"

@@ -35,6 +35,183 @@ class AppLocalizationsUk extends AppLocalizations {
       'Відмічайте повне виконання або користуйтеся правилом 2 хвилин, щоб зберігати серію та отримувати токени.';
 
   @override
+  String get todayProgressLabel => 'Прогрес за день';
+
+  @override
+  String todayProgressCount(int completed, int total) {
+    return 'Виконано $completed з $total';
+  }
+
+  @override
+  String get todayAllCompleted => 'Усі звички на сьогодні виконано!';
+
+  @override
+  String get todayEmptyTitle => 'Ще немає звичок';
+
+  @override
+  String get todayEmptySubtitle =>
+      'Натисніть «+», щоб створити першу звичку та почати заробляти токени.';
+
+  @override
+  String get todayRestDayTitle => 'На сьогодні нічого не заплановано';
+
+  @override
+  String get todayRestDaySubtitle =>
+      'Відпочиньте сьогодні або натисніть «+», щоб додати звичку на цей день.';
+
+  @override
+  String get todayAddHabitTooltip => 'Додати звичку';
+
+  @override
+  String get todayEditHabitTooltip => 'Редагувати звичку';
+
+  @override
+  String todayTokensLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count токенів',
+      many: '$count токенів',
+      few: '$count токени',
+      one: '$count токен',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String todayTokenDeltaPositive(int amount) {
+    return '+$amount';
+  }
+
+  @override
+  String todayTokenDeltaNegative(int amount) {
+    return '-$amount';
+  }
+
+  @override
+  String get todayTwoMinuteButton => '2 хв';
+
+  @override
+  String get todayTwoMinuteTooltip => 'Виконати за правилом 2 хв (+5)';
+
+  @override
+  String get todayFullCompleteTooltip => 'Позначити повне виконання (+10)';
+
+  @override
+  String get todayTwoMinuteCompletedBadge => 'Правило 2 хв';
+
+  @override
+  String get todayCompletedBadge => 'Виконано';
+
+  @override
+  String todayHabitStackDisplay(String anchor) {
+    return 'Після: $anchor';
+  }
+
+  @override
+  String todayTwoMinuteHint(String rule) {
+    return '2 хв: $rule';
+  }
+
+  @override
+  String get todayGestureHint =>
+      'Тап — повне (+10) • Утримання або «2 хв» (+5)';
+
+  @override
+  String get habitFormCreateTitle => 'Нова звичка';
+
+  @override
+  String get habitFormEditTitle => 'Редагувати звичку';
+
+  @override
+  String get habitFormSaveButton => 'Зберегти';
+
+  @override
+  String get habitFormDeleteButton => 'Видалити звичку';
+
+  @override
+  String get habitFormDeleteDialogTitle => 'Видалити звичку?';
+
+  @override
+  String get habitFormDeleteDialogBody =>
+      'Звичку буде прибрано з вашого розкладу. Зароблені токени збережуться.';
+
+  @override
+  String get habitFormCancelButton => 'Скасувати';
+
+  @override
+  String get habitFormConfirmDeleteButton => 'Видалити';
+
+  @override
+  String get habitFormNameLabel => 'Назва звички';
+
+  @override
+  String get habitFormNameHint => 'Напр. Читати книгу';
+
+  @override
+  String get habitFormNameRequired => 'Введіть назву звички';
+
+  @override
+  String get habitFormTwoMinuteLabel => 'Правило 2 хвилин (необов\'язково)';
+
+  @override
+  String get habitFormTwoMinuteHint => 'Напр. Прочитати 1 сторінку';
+
+  @override
+  String get habitFormTwoMinuteHelper =>
+      'Мінімальна версія дії для складних днів (+5 токенів)';
+
+  @override
+  String get habitFormStackLabel => 'Накладання звичок (необов\'язково)';
+
+  @override
+  String get habitFormStackHint => 'Напр. Ранкова кава';
+
+  @override
+  String get habitFormStackHelper => 'Існуюча дія, яка запускає цю звичку';
+
+  @override
+  String habitFormStackPreview(String anchor, String habit) {
+    return 'Після «$anchor» я зроблю «$habit»';
+  }
+
+  @override
+  String get habitFormScheduleLabel => 'Графік';
+
+  @override
+  String get habitFormScheduleError => 'Оберіть хоча б один день';
+
+  @override
+  String get habitFormEverydayLabel => 'Щодня';
+
+  @override
+  String get habitFormColorLabel => 'Колір';
+
+  @override
+  String get habitFormIconLabel => 'Іконка';
+
+  @override
+  String get weekdayShortMon => 'Пн';
+
+  @override
+  String get weekdayShortTue => 'Вт';
+
+  @override
+  String get weekdayShortWed => 'Ср';
+
+  @override
+  String get weekdayShortThu => 'Чт';
+
+  @override
+  String get weekdayShortFri => 'Пт';
+
+  @override
+  String get weekdayShortSat => 'Сб';
+
+  @override
+  String get weekdayShortSun => 'Нд';
+
+  @override
   String get progressTitle => 'Прогрес';
 
   @override

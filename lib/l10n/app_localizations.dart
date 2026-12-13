@@ -143,6 +143,306 @@ abstract class AppLocalizations {
   /// **'Track full completions or use the 2-minute rule to keep your streak alive and earn tokens.'**
   String get todayPlaceholderSubtitle;
 
+  /// Label above the daily progress bar
+  ///
+  /// In en, this message translates to:
+  /// **'Daily progress'**
+  String get todayProgressLabel;
+
+  /// Shows how many habits are completed today
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {total} done'**
+  String todayProgressCount(int completed, int total);
+
+  /// Celebration label when all scheduled habits are done
+  ///
+  /// In en, this message translates to:
+  /// **'All habits completed for today!'**
+  String get todayAllCompleted;
+
+  /// Empty state heading when no habits exist
+  ///
+  /// In en, this message translates to:
+  /// **'No habits yet'**
+  String get todayEmptyTitle;
+
+  /// Empty state subtitle when no habits exist
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to create your first habit and start earning tokens.'**
+  String get todayEmptySubtitle;
+
+  /// Empty state heading when habits exist but none are scheduled today
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing scheduled for today'**
+  String get todayRestDayTitle;
+
+  /// Empty state subtitle when no habits are scheduled today
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoy your rest day or tap + to add a habit for today.'**
+  String get todayRestDaySubtitle;
+
+  /// Tooltip for floating action button to add a habit
+  ///
+  /// In en, this message translates to:
+  /// **'Add habit'**
+  String get todayAddHabitTooltip;
+
+  /// Tooltip for edit button on a habit card
+  ///
+  /// In en, this message translates to:
+  /// **'Edit habit'**
+  String get todayEditHabitTooltip;
+
+  /// Current user token balance with pluralization
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} token} other{{count} tokens}}'**
+  String todayTokensLabel(int count);
+
+  /// Positive token delta popup text
+  ///
+  /// In en, this message translates to:
+  /// **'+{amount}'**
+  String todayTokenDeltaPositive(int amount);
+
+  /// Negative token delta popup text
+  ///
+  /// In en, this message translates to:
+  /// **'-{amount}'**
+  String todayTokenDeltaNegative(int amount);
+
+  /// Mini button label for 2-minute rule completion
+  ///
+  /// In en, this message translates to:
+  /// **'2 min'**
+  String get todayTwoMinuteButton;
+
+  /// Tooltip for 2-minute completion mini button
+  ///
+  /// In en, this message translates to:
+  /// **'Complete with 2-minute rule (+5)'**
+  String get todayTwoMinuteTooltip;
+
+  /// Tooltip for full completion toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Mark full completion (+10)'**
+  String get todayFullCompleteTooltip;
+
+  /// Badge text shown when habit is completed via 2-minute rule
+  ///
+  /// In en, this message translates to:
+  /// **'2-min rule'**
+  String get todayTwoMinuteCompletedBadge;
+
+  /// Badge text shown when habit is fully completed
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get todayCompletedBadge;
+
+  /// Habit stacking cue displayed on habit card
+  ///
+  /// In en, this message translates to:
+  /// **'After {anchor}'**
+  String todayHabitStackDisplay(String anchor);
+
+  /// 2-minute rule description displayed on habit card
+  ///
+  /// In en, this message translates to:
+  /// **'2 min: {rule}'**
+  String todayTwoMinuteHint(String rule);
+
+  /// Short hint explaining full vs 2-minute completion gestures
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to complete (+10) • Hold or tap 2 min (+5)'**
+  String get todayGestureHint;
+
+  /// App bar title when creating a habit
+  ///
+  /// In en, this message translates to:
+  /// **'New habit'**
+  String get habitFormCreateTitle;
+
+  /// App bar title when editing a habit
+  ///
+  /// In en, this message translates to:
+  /// **'Edit habit'**
+  String get habitFormEditTitle;
+
+  /// Save action label on habit form
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get habitFormSaveButton;
+
+  /// Delete button label on edit habit form
+  ///
+  /// In en, this message translates to:
+  /// **'Delete habit'**
+  String get habitFormDeleteButton;
+
+  /// Confirmation dialog title before deleting a habit
+  ///
+  /// In en, this message translates to:
+  /// **'Delete habit?'**
+  String get habitFormDeleteDialogTitle;
+
+  /// Confirmation dialog body before deleting a habit
+  ///
+  /// In en, this message translates to:
+  /// **'This habit will be removed from your schedule. Your earned tokens will stay.'**
+  String get habitFormDeleteDialogBody;
+
+  /// Cancel button label in confirmation dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get habitFormCancelButton;
+
+  /// Confirm delete button label in confirmation dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get habitFormConfirmDeleteButton;
+
+  /// Text field label for habit title
+  ///
+  /// In en, this message translates to:
+  /// **'Habit name'**
+  String get habitFormNameLabel;
+
+  /// Hint text for habit title
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Read a book'**
+  String get habitFormNameHint;
+
+  /// Validation error when habit name is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a habit name'**
+  String get habitFormNameRequired;
+
+  /// Text field label for 2-minute rule
+  ///
+  /// In en, this message translates to:
+  /// **'2-minute rule (optional)'**
+  String get habitFormTwoMinuteLabel;
+
+  /// Hint text for 2-minute rule
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Read 1 page'**
+  String get habitFormTwoMinuteHint;
+
+  /// Helper text for 2-minute rule
+  ///
+  /// In en, this message translates to:
+  /// **'Minimal version for busy days (+5 tokens)'**
+  String get habitFormTwoMinuteHelper;
+
+  /// Text field label for habit stacking cue
+  ///
+  /// In en, this message translates to:
+  /// **'Habit stacking (optional)'**
+  String get habitFormStackLabel;
+
+  /// Hint text for habit stacking cue
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Morning coffee'**
+  String get habitFormStackHint;
+
+  /// Helper text for habit stacking cue
+  ///
+  /// In en, this message translates to:
+  /// **'Existing habit that triggers this one'**
+  String get habitFormStackHelper;
+
+  /// Live formula preview for habit stacking
+  ///
+  /// In en, this message translates to:
+  /// **'After {anchor}, I will {habit}'**
+  String habitFormStackPreview(String anchor, String habit);
+
+  /// Section label for weekday schedule picker
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get habitFormScheduleLabel;
+
+  /// Validation error when no weekdays are selected
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one day'**
+  String get habitFormScheduleError;
+
+  /// Action chip to select all 7 days
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get habitFormEverydayLabel;
+
+  /// Section label for habit color picker
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get habitFormColorLabel;
+
+  /// Section label for habit icon picker
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get habitFormIconLabel;
+
+  /// Short label for Monday
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get weekdayShortMon;
+
+  /// Short label for Tuesday
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get weekdayShortTue;
+
+  /// Short label for Wednesday
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get weekdayShortWed;
+
+  /// Short label for Thursday
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get weekdayShortThu;
+
+  /// Short label for Friday
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get weekdayShortFri;
+
+  /// Short label for Saturday
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get weekdayShortSat;
+
+  /// Short label for Sunday
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get weekdayShortSun;
+
   /// App bar title on the Progress screen
   ///
   /// In en, this message translates to:
