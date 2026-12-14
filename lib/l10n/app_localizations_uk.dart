@@ -248,6 +248,121 @@ class AppLocalizationsUk extends AppLocalizations {
       'Тут відображатимуться сітка активності, поточна та найкраща серії.';
 
   @override
+  String get progressEmptyTitle => 'Ваш прогрес починається з першої звички';
+
+  @override
+  String get progressEmptySubtitle =>
+      'Створіть звичку на вкладці «Сьогодні», щоб відстежувати серії та теплову карту за 12 тижнів.';
+
+  @override
+  String get progressStatCurrentStreak => 'Поточна серія';
+
+  @override
+  String get progressStatBestStreak => 'Найкраща серія';
+
+  @override
+  String get progressStatTotalCompletions => 'Всього виконань';
+
+  @override
+  String get progressStatTokenBalance => 'Баланс токенів';
+
+  @override
+  String progressDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count днів',
+      many: '$count днів',
+      few: '$count дні',
+      one: '$count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get progressNeverMissTwiceTitle => 'Не пропускай двічі';
+
+  @override
+  String get progressNeverMissTwiceMessage =>
+      'Вчора був пропуск — головне не пропустити двічі!';
+
+  @override
+  String get progressHeatmapTitle => 'Останні 12 тижнів';
+
+  @override
+  String get progressHeatmapLegendLess => 'Менше';
+
+  @override
+  String get progressHeatmapLegendMore => 'Більше';
+
+  @override
+  String get progressHeatmapTapHint =>
+      'Натисніть на клітинку, щоб побачити деталі';
+
+  @override
+  String progressHeatmapDayDetails(
+    String date,
+    int completed,
+    int scheduled,
+    int percent,
+  ) {
+    return '$date • Виконано $completed з $scheduled звичок ($percent%)';
+  }
+
+  @override
+  String progressHeatmapDayNoScheduled(String date, int completed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      completed,
+      locale: localeName,
+      other: 'Виконано $completed звичок',
+      many: 'Виконано $completed звичок',
+      few: 'Виконано $completed звички',
+      one: 'Виконано 1 звичку',
+      zero: 'Немає виконаних звичок',
+    );
+    return '$date • $_temp0';
+  }
+
+  @override
+  String get progressHabitStreaksTitle => 'Серії за звичками';
+
+  @override
+  String progressHabitCurrentLabel(String days) {
+    return 'Поточна: $days';
+  }
+
+  @override
+  String progressHabitBestLabel(String days) {
+    return 'Найкраща: $days';
+  }
+
+  @override
+  String progressHabitTotalLabel(int count) {
+    return 'Всього: $count';
+  }
+
+  @override
+  String get progressThisWeekTitle => 'Поточний тиждень';
+
+  @override
+  String get progressStatWeeklyCompletions => 'За цей тиждень';
+
+  @override
+  String progressWeeklySummaryCount(int completed, int scheduled) {
+    return 'Виконано $completed з $scheduled запланованих';
+  }
+
+  @override
+  String get progressAllTimeButton => 'Загальний прогрес';
+
+  @override
+  String get progressAllTimeButtonSubtitle =>
+      'Теплова карта за 12 тижнів, найкращі серії та звички';
+
+  @override
+  String get progressAllTimeTitle => 'Загальний прогрес';
+
+  @override
   String get avatarTitle => 'Аватар';
 
   @override

@@ -26,6 +26,8 @@ abstract class HabitRepository {
 
   Future<Map<String, HabitCompletion>> getCompletionsForDate(String dateKey);
 
+  Future<List<HabitCompletion>> getAllCompletions();
+
   Future<int> getTokenBalance();
 
   Future<Habit> saveHabit(Habit habit);
@@ -73,6 +75,16 @@ class SqliteHabitRepository implements HabitRepository {
       for (final row in rows)
         row['habit_id']! as String: HabitCompletion.fromMap(row),
     };
+  }
+
+  @override
+  Future<List<HabitCompletion>> getAllCompletions() async {
+    final db = await _database.database;
+    final rows = await db.query(
+      HabitDatabase.completionsTable,
+      orderBy: 'date_key ASC',
+    );
+    return rows.map(HabitCompletion.fromMap).toList();
   }
 
   @override

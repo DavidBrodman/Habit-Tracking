@@ -509,6 +509,161 @@ abstract class AppLocalizations {
   /// **'Your consistency grid, current streak, and best streak will be tracked here.'**
   String get progressPlaceholderSubtitle;
 
+  /// Empty state heading on Progress screen when no habits exist
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress starts with one habit'**
+  String get progressEmptyTitle;
+
+  /// Empty state subtitle on Progress screen when no habits exist
+  ///
+  /// In en, this message translates to:
+  /// **'Create a habit on the Today tab to start tracking streaks and your 12-week heatmap.'**
+  String get progressEmptySubtitle;
+
+  /// Label for current streak stat card
+  ///
+  /// In en, this message translates to:
+  /// **'Current streak'**
+  String get progressStatCurrentStreak;
+
+  /// Label for best streak stat card
+  ///
+  /// In en, this message translates to:
+  /// **'Best streak'**
+  String get progressStatBestStreak;
+
+  /// Label for total completions stat card
+  ///
+  /// In en, this message translates to:
+  /// **'Completions'**
+  String get progressStatTotalCompletions;
+
+  /// Label for token balance stat card
+  ///
+  /// In en, this message translates to:
+  /// **'Token balance'**
+  String get progressStatTokenBalance;
+
+  /// Streak length formatted with pluralized day/days
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} day} other{{count} days}}'**
+  String progressDaysCount(int count);
+
+  /// Title of the gentle Never Miss Twice reminder banner
+  ///
+  /// In en, this message translates to:
+  /// **'Never miss twice'**
+  String get progressNeverMissTwiceTitle;
+
+  /// Soft reminder shown when exactly 1 day was missed
+  ///
+  /// In en, this message translates to:
+  /// **'You missed yesterday — just don\'t miss twice!'**
+  String get progressNeverMissTwiceMessage;
+
+  /// Header for the 12-week activity heatmap
+  ///
+  /// In en, this message translates to:
+  /// **'Last 12 weeks'**
+  String get progressHeatmapTitle;
+
+  /// Heatmap intensity legend low end
+  ///
+  /// In en, this message translates to:
+  /// **'Less'**
+  String get progressHeatmapLegendLess;
+
+  /// Heatmap intensity legend high end
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get progressHeatmapLegendMore;
+
+  /// Hint below heatmap before a cell is tapped
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any day to see details'**
+  String get progressHeatmapTapHint;
+
+  /// Details shown when tapping a heatmap cell with scheduled habits
+  ///
+  /// In en, this message translates to:
+  /// **'{date} • {completed} of {scheduled} habits done ({percent}%)'**
+  String progressHeatmapDayDetails(
+    String date,
+    int completed,
+    int scheduled,
+    int percent,
+  );
+
+  /// Details shown when tapping a heatmap cell with no scheduled habits
+  ///
+  /// In en, this message translates to:
+  /// **'{date} • {completed, plural, =0{No habits completed} =1{1 habit completed} other{{completed} habits completed}}'**
+  String progressHeatmapDayNoScheduled(String date, int completed);
+
+  /// Section header for per-habit streaks list
+  ///
+  /// In en, this message translates to:
+  /// **'Habit streaks'**
+  String get progressHabitStreaksTitle;
+
+  /// Current streak label on a habit progress row
+  ///
+  /// In en, this message translates to:
+  /// **'Current: {days}'**
+  String progressHabitCurrentLabel(String days);
+
+  /// Best streak label on a habit progress row
+  ///
+  /// In en, this message translates to:
+  /// **'Best: {days}'**
+  String progressHabitBestLabel(String days);
+
+  /// Total completions label on a habit progress row
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {count}'**
+  String progressHabitTotalLabel(int count);
+
+  /// Card title for the current week Mon-Sun breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get progressThisWeekTitle;
+
+  /// Stat card label for completions in the current week
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get progressStatWeeklyCompletions;
+
+  /// Summary count of completed vs scheduled habits so far this week
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {scheduled} scheduled done'**
+  String progressWeeklySummaryCount(int completed, int scheduled);
+
+  /// Button label to open the All-time Progress screen
+  ///
+  /// In en, this message translates to:
+  /// **'All-time Progress'**
+  String get progressAllTimeButton;
+
+  /// Subtitle under the All-time Progress button
+  ///
+  /// In en, this message translates to:
+  /// **'12-week heatmap, best streaks & habit breakdown'**
+  String get progressAllTimeButtonSubtitle;
+
+  /// App bar title on the All-time Progress screen
+  ///
+  /// In en, this message translates to:
+  /// **'All-time Progress'**
+  String get progressAllTimeTitle;
+
   /// App bar title on the Avatar screen
   ///
   /// In en, this message translates to:

@@ -28,6 +28,16 @@ class _InMemoryHabitRepository implements HabitRepository {
   }
 
   @override
+  Future<List<HabitCompletion>> getAllCompletions() async {
+    final result = <HabitCompletion>[];
+    final sortedDates = _completionsByDate.keys.toList()..sort();
+    for (final dateKey in sortedDates) {
+      result.addAll(_completionsByDate[dateKey]!.values);
+    }
+    return result;
+  }
+
+  @override
   Future<int> getTokenBalance() async => _tokenBalance;
 
   @override
@@ -131,7 +141,7 @@ void main() {
 
     await tester.tap(find.text('Progress'));
     await tester.pumpAndSettle();
-    expect(find.text('Activity heatmap & streaks'), findsOneWidget);
+    expect(find.text('Your progress starts with one habit'), findsOneWidget);
 
     await tester.tap(find.text('Avatar'));
     await tester.pumpAndSettle();
@@ -335,6 +345,97 @@ void main() {
       await tester.tap(find.byTooltip('Close tutorial'));
       await tester.pumpAndSettle();
       expect(find.text('Show tutorial again'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Progress tab shows current week only and opens All-time Progress with heatmap and habit stats',
+    (WidgetTester tester) async {
+      final repository = _InMemoryHabitRepository();
+      var currentNow = DateTime(2026, 12, 11, 10, 0);
+
+      final habitsController = HabitsController(
+        repository: repository,
+        nowProvider: () => currentNow,
+      );
+      await habitsController.load();
+
+      final habit = await habitsController.createHabit(
+        title: 'Daily walk',
+        scheduledWeekdays: const [1, 2, 3, 4, 5, 6, 7],
+        colorKey: 'emerald',
+        iconKey: 'run',
+      );
+
+      // Complete on Dec 11 (full) and Dec 12 (2-min). Skip Dec 13 (yesterday).
+      await habitsController.completeFull(habit.id);
+      currentNow = DateTime(2026, 12, 12, 10, 0);
+      await habitsController.load();
+      await habitsController.completeTwoMinute(habit.id);
+
+      // Today is Dec 14 (Monday of new week, missed Dec 13 -> Never Miss Twice active).
+      currentNow = DateTime(2026, 12, 14, 10, 0);
+      await habitsController.load();
+
+      await tester.pumpWidget(
+        HabitSparkApp(
+          settingsController: SettingsController(
+            initialLanguage: AppLanguage.en,
+            initialOnboardingCompleted: true,
+          ),
+          habitsController: habitsController,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Progress'));
+      await tester.pumpAndSettle();
+
+      // Main Progress tab shows ONLY current week, current streak, and Never Miss Twice banner.
+      expect(find.text('This week'), findsWidgets);
+      expect(find.text('Current streak'), findsOneWidget);
+      expect(find.text('2 days'), findsOneWidget);
+      expect(
+        find.text("You missed yesterday — just don't miss twice!"),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey<String>('week_day_2026-12-14')), findsOneWidget);
+
+      // 12-week heatmap & all-time habit streaks are NOT on the main Progress tab.
+      expect(find.text('Last 12 weeks'), findsNothing);
+      expect(find.text('Habit streaks'), findsNothing);
+      expect(find.text('Best streak'), findsNothing);
+
+      // Open All-time Progress screen via prominent button.
+      final allTimeButton = find.text('All-time Progress');
+      await tester.ensureVisible(allTimeButton);
+      await tester.pumpAndSettle();
+      await tester.tap(allTimeButton);
+      await tester.pumpAndSettle();
+
+      // All-time Progress shows stats, 12-week interactive heatmap, and per-habit breakdown.
+      expect(find.text('Best streak'), findsOneWidget);
+      expect(find.text('15'), findsOneWidget); // 10 + 5 tokens
+      expect(find.text('Last 12 weeks'), findsOneWidget);
+      expect(find.text('Tap any day to see details'), findsOneWidget);
+
+      final targetCell = find.byKey(
+        const ValueKey<String>('heatmap_cell_2026-12-12'),
+      );
+      await tester.ensureVisible(targetCell);
+      await tester.pumpAndSettle();
+      await tester.tap(targetCell);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('1 of 1 habits done (100%)'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Daily walk'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Daily walk'), findsOneWidget);
+      expect(find.text('Current: 2 days'), findsOneWidget);
+      expect(find.text('Best: 2 days'), findsOneWidget);
     },
   );
 }

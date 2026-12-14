@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:habit_spark/features/habits/data/habit_repository.dart';
 import 'package:habit_spark/features/habits/models/habit.dart';
 import 'package:habit_spark/features/habits/models/habit_completion.dart';
+import 'package:habit_spark/features/progress/progress_calculator.dart';
 
 class HabitsController extends ChangeNotifier {
   HabitsController({
@@ -18,6 +19,7 @@ class HabitsController extends ChangeNotifier {
   bool _isLoading = true;
   bool _disposed = false;
   List<Habit> _allHabits = const [];
+  List<HabitCompletion> _allCompletions = const [];
   Map<String, HabitCompletion> _todayCompletions = {};
   int _tokenBalance = 0;
   String? _loadedDateKey;
@@ -29,6 +31,16 @@ class HabitsController extends ChangeNotifier {
   String get todayKey => formatDateKey(today);
 
   List<Habit> get allHabits => List.unmodifiable(_allHabits);
+
+  List<HabitCompletion> get allCompletions =>
+      List.unmodifiable(_allCompletions);
+
+  ProgressSummary get progressSummary => ProgressCalculator.calculate(
+    activeHabits: _allHabits,
+    completions: _allCompletions,
+    tokenBalance: _tokenBalance,
+    today: today,
+  );
 
   bool get hasAnyHabits => _allHabits.isNotEmpty;
 
@@ -56,11 +68,15 @@ class HabitsController extends ChangeNotifier {
 
     final dateKey = todayKey;
     final habits = await _repository.getActiveHabits();
-    final completions = await _repository.getCompletionsForDate(dateKey);
+    final allCompletions = await _repository.getAllCompletions();
     final balance = await _repository.getTokenBalance();
 
     _allHabits = habits;
-    _todayCompletions = completions;
+    _allCompletions = allCompletions;
+    _todayCompletions = {
+      for (final completion in allCompletions)
+        if (completion.dateKey == dateKey) completion.habitId: completion,
+    };
     _tokenBalance = balance;
     _loadedDateKey = dateKey;
     _isLoading = false;
@@ -138,6 +154,9 @@ class HabitsController extends ChangeNotifier {
   Future<void> deleteHabit(String habitId) async {
     await _repository.deleteHabit(habitId);
     _allHabits = _allHabits.where((habit) => habit.id != habitId).toList();
+    _allCompletions = _allCompletions
+        .where((completion) => completion.habitId != habitId)
+        .toList();
     _todayCompletions = Map<String, HabitCompletion>.from(_todayCompletions)
       ..remove(habitId);
     _safeNotify();
@@ -167,10 +186,7 @@ class HabitsController extends ChangeNotifier {
       return result;
     }
 
-    final updatedCompletions = Map<String, HabitCompletion>.from(
-      _todayCompletions,
-    );
-    updatedCompletions[habitId] = HabitCompletion(
+    final completion = HabitCompletion(
       id: '${habitId}_$dateKey',
       habitId: habitId,
       dateKey: dateKey,
@@ -182,7 +198,17 @@ class HabitsController extends ChangeNotifier {
           result.newType == CompletionType.full,
     );
 
+    final updatedCompletions = Map<String, HabitCompletion>.from(
+      _todayCompletions,
+    );
+    updatedCompletions[habitId] = completion;
+
     _todayCompletions = updatedCompletions;
+    _allCompletions = [
+      for (final item in _allCompletions)
+        if (item.id != completion.id) item,
+      completion,
+    ];
     _tokenBalance = result.newTokenBalance;
     _loadedDateKey = dateKey;
     _safeNotify();

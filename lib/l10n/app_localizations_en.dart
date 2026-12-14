@@ -245,6 +245,116 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your consistency grid, current streak, and best streak will be tracked here.';
 
   @override
+  String get progressEmptyTitle => 'Your progress starts with one habit';
+
+  @override
+  String get progressEmptySubtitle =>
+      'Create a habit on the Today tab to start tracking streaks and your 12-week heatmap.';
+
+  @override
+  String get progressStatCurrentStreak => 'Current streak';
+
+  @override
+  String get progressStatBestStreak => 'Best streak';
+
+  @override
+  String get progressStatTotalCompletions => 'Completions';
+
+  @override
+  String get progressStatTokenBalance => 'Token balance';
+
+  @override
+  String progressDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '$count day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get progressNeverMissTwiceTitle => 'Never miss twice';
+
+  @override
+  String get progressNeverMissTwiceMessage =>
+      'You missed yesterday — just don\'t miss twice!';
+
+  @override
+  String get progressHeatmapTitle => 'Last 12 weeks';
+
+  @override
+  String get progressHeatmapLegendLess => 'Less';
+
+  @override
+  String get progressHeatmapLegendMore => 'More';
+
+  @override
+  String get progressHeatmapTapHint => 'Tap any day to see details';
+
+  @override
+  String progressHeatmapDayDetails(
+    String date,
+    int completed,
+    int scheduled,
+    int percent,
+  ) {
+    return '$date • $completed of $scheduled habits done ($percent%)';
+  }
+
+  @override
+  String progressHeatmapDayNoScheduled(String date, int completed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      completed,
+      locale: localeName,
+      other: '$completed habits completed',
+      one: '1 habit completed',
+      zero: 'No habits completed',
+    );
+    return '$date • $_temp0';
+  }
+
+  @override
+  String get progressHabitStreaksTitle => 'Habit streaks';
+
+  @override
+  String progressHabitCurrentLabel(String days) {
+    return 'Current: $days';
+  }
+
+  @override
+  String progressHabitBestLabel(String days) {
+    return 'Best: $days';
+  }
+
+  @override
+  String progressHabitTotalLabel(int count) {
+    return 'Total: $count';
+  }
+
+  @override
+  String get progressThisWeekTitle => 'This week';
+
+  @override
+  String get progressStatWeeklyCompletions => 'This week';
+
+  @override
+  String progressWeeklySummaryCount(int completed, int scheduled) {
+    return '$completed of $scheduled scheduled done';
+  }
+
+  @override
+  String get progressAllTimeButton => 'All-time Progress';
+
+  @override
+  String get progressAllTimeButtonSubtitle =>
+      '12-week heatmap, best streaks & habit breakdown';
+
+  @override
+  String get progressAllTimeTitle => 'All-time Progress';
+
+  @override
   String get avatarTitle => 'Avatar';
 
   @override

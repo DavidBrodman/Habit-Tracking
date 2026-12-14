@@ -322,6 +322,156 @@
   "@progressPlaceholderSubtitle": {
     "description": "Placeholder subtitle on the Progress screen"
   },
+  "progressEmptyTitle": "Your progress starts with one habit",
+  "@progressEmptyTitle": {
+    "description": "Empty state heading on Progress screen when no habits exist"
+  },
+  "progressEmptySubtitle": "Create a habit on the Today tab to start tracking streaks and your 12-week heatmap.",
+  "@progressEmptySubtitle": {
+    "description": "Empty state subtitle on Progress screen when no habits exist"
+  },
+  "progressStatCurrentStreak": "Current streak",
+  "@progressStatCurrentStreak": {
+    "description": "Label for current streak stat card"
+  },
+  "progressStatBestStreak": "Best streak",
+  "@progressStatBestStreak": {
+    "description": "Label for best streak stat card"
+  },
+  "progressStatTotalCompletions": "Completions",
+  "@progressStatTotalCompletions": {
+    "description": "Label for total completions stat card"
+  },
+  "progressStatTokenBalance": "Token balance",
+  "@progressStatTokenBalance": {
+    "description": "Label for token balance stat card"
+  },
+  "progressDaysCount": "{count, plural, =1{{count} day} other{{count} days}}",
+  "@progressDaysCount": {
+    "description": "Streak length formatted with pluralized day/days",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressNeverMissTwiceTitle": "Never miss twice",
+  "@progressNeverMissTwiceTitle": {
+    "description": "Title of the gentle Never Miss Twice reminder banner"
+  },
+  "progressNeverMissTwiceMessage": "You missed yesterday — just don't miss twice!",
+  "@progressNeverMissTwiceMessage": {
+    "description": "Soft reminder shown when exactly 1 day was missed"
+  },
+  "progressHeatmapTitle": "Last 12 weeks",
+  "@progressHeatmapTitle": {
+    "description": "Header for the 12-week activity heatmap"
+  },
+  "progressHeatmapLegendLess": "Less",
+  "@progressHeatmapLegendLess": {
+    "description": "Heatmap intensity legend low end"
+  },
+  "progressHeatmapLegendMore": "More",
+  "@progressHeatmapLegendMore": {
+    "description": "Heatmap intensity legend high end"
+  },
+  "progressHeatmapTapHint": "Tap any day to see details",
+  "@progressHeatmapTapHint": {
+    "description": "Hint below heatmap before a cell is tapped"
+  },
+  "progressHeatmapDayDetails": "{date} • {completed} of {scheduled} habits done ({percent}%)",
+  "@progressHeatmapDayDetails": {
+    "description": "Details shown when tapping a heatmap cell with scheduled habits",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "completed": {
+        "type": "int"
+      },
+      "scheduled": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "progressHeatmapDayNoScheduled": "{date} • {completed, plural, =0{No habits completed} =1{1 habit completed} other{{completed} habits completed}}",
+  "@progressHeatmapDayNoScheduled": {
+    "description": "Details shown when tapping a heatmap cell with no scheduled habits",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "completed": {
+        "type": "int"
+      }
+    }
+  },
+  "progressHabitStreaksTitle": "Habit streaks",
+  "@progressHabitStreaksTitle": {
+    "description": "Section header for per-habit streaks list"
+  },
+  "progressHabitCurrentLabel": "Current: {days}",
+  "@progressHabitCurrentLabel": {
+    "description": "Current streak label on a habit progress row",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "progressHabitBestLabel": "Best: {days}",
+  "@progressHabitBestLabel": {
+    "description": "Best streak label on a habit progress row",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "progressHabitTotalLabel": "Total: {count}",
+  "@progressHabitTotalLabel": {
+    "description": "Total completions label on a habit progress row",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressThisWeekTitle": "This week",
+  "@progressThisWeekTitle": {
+    "description": "Card title for the current week Mon-Sun breakdown"
+  },
+  "progressStatWeeklyCompletions": "This week",
+  "@progressStatWeeklyCompletions": {
+    "description": "Stat card label for completions in the current week"
+  },
+  "progressWeeklySummaryCount": "{completed} of {scheduled} scheduled done",
+  "@progressWeeklySummaryCount": {
+    "description": "Summary count of completed vs scheduled habits so far this week",
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "scheduled": {
+        "type": "int"
+      }
+    }
+  },
+  "progressAllTimeButton": "All-time Progress",
+  "@progressAllTimeButton": {
+    "description": "Button label to open the All-time Progress screen"
+  },
+  "progressAllTimeButtonSubtitle": "12-week heatmap, best streaks & habit breakdown",
+  "@progressAllTimeButtonSubtitle": {
+    "description": "Subtitle under the All-time Progress button"
+  },
+  "progressAllTimeTitle": "All-time Progress",
+  "@progressAllTimeTitle": {
+    "description": "App bar title on the All-time Progress screen"
+  },
   "avatarTitle": "Avatar",
   "@avatarTitle": {
     "description": "App bar title on the Avatar screen"

@@ -193,6 +193,11 @@ void main() {
       expect(res.bonusTokens, 0);
       expect(res.tokenDelta, 5);
       expect(res.newTokenBalance, 45);
+
+      final allHistory = await repository.getAllCompletions();
+      expect(allHistory, hasLength(4));
+      expect(allHistory.first.dateKey, '2026-12-12');
+      expect(allHistory.last.dateKey, '2026-12-15');
     },
   );
 }
