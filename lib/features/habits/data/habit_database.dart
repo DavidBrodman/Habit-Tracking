@@ -6,11 +6,13 @@ class HabitDatabase {
     : _factory = factory ?? databaseFactory;
 
   static const String _databaseName = 'habit_spark.db';
-  static const int _databaseVersion = 2;
+  static const int _databaseVersion = 3;
 
   static const String habitsTable = 'habits';
   static const String completionsTable = 'habit_completions';
   static const String userStatsTable = 'user_stats';
+  static const String avatarUnlockedTable = 'avatar_unlocked_items';
+  static const String avatarEquipmentTable = 'avatar_equipment';
 
   final DatabaseFactory _factory;
   final String? _customPath;
@@ -91,6 +93,8 @@ class HabitDatabase {
       'last_comeback_bonus_date': null,
       'updated_at': DateTime.now().millisecondsSinceEpoch,
     });
+
+    await _createAvatarTables(db);
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -104,6 +108,26 @@ class HabitDatabase {
         ADD COLUMN last_comeback_bonus_date TEXT
       ''');
     }
+    if (oldVersion < 3) {
+      await _createAvatarTables(db);
+    }
+  }
+
+  Future<void> _createAvatarTables(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS $avatarUnlockedTable (
+        item_id TEXT PRIMARY KEY,
+        unlocked_at INTEGER NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS $avatarEquipmentTable (
+        slot TEXT PRIMARY KEY,
+        item_id TEXT,
+        updated_at INTEGER NOT NULL
+      )
+    ''');
   }
 
   Future<void> close() async {

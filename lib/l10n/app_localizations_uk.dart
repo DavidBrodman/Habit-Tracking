@@ -373,6 +373,109 @@ class AppLocalizationsUk extends AppLocalizations {
       'Витрачайте зароблені токени та відкривайте нагороди за серії для кастомізації аватара.';
 
   @override
+  String avatarBestStreakLabel(String days) {
+    return 'Найкраща серія: $days';
+  }
+
+  @override
+  String get avatarSlotBackground => 'Фон';
+
+  @override
+  String get avatarSlotOutfit => 'Одяг';
+
+  @override
+  String get avatarSlotAccessory => 'Аксесуари';
+
+  @override
+  String get avatarSlotHat => 'Головні убори';
+
+  @override
+  String avatarBuyForTokens(int price) {
+    return 'Купити ($price)';
+  }
+
+  @override
+  String avatarLockedMilestone(int days) {
+    return 'Серія $days дн.';
+  }
+
+  @override
+  String get avatarLockedBadge => 'Заблоковано';
+
+  @override
+  String get avatarEquipButton => 'Одягти';
+
+  @override
+  String get avatarEquippedButton => 'Одягнено';
+
+  @override
+  String get avatarUnequipTooltip => 'Натисніть, щоб зняти';
+
+  @override
+  String get avatarUnequipSlotButton => 'Зняти';
+
+  @override
+  String get avatarInsufficientTokens => 'Недостатньо токенів';
+
+  @override
+  String avatarPurchasedMessage(String itemName) {
+    return 'Відкрито: $itemName';
+  }
+
+  @override
+  String avatarMilestoneRequirementMessage(int days) {
+    return 'Потрібна найкраща серія $days днів';
+  }
+
+  @override
+  String get avatarItemBgMeadow => 'Ранковий луг';
+
+  @override
+  String get avatarItemBgSunset => 'Захід сонця';
+
+  @override
+  String get avatarItemBgNightSky => 'Зоряне небо';
+
+  @override
+  String get avatarItemBgAurora => 'Північне сяйво';
+
+  @override
+  String get avatarItemOutfitHoodie => 'Затишне худі';
+
+  @override
+  String get avatarItemOutfitSport => 'Спортивна куртка';
+
+  @override
+  String get avatarItemOutfitBlazer => 'Стильний піджак';
+
+  @override
+  String get avatarItemOutfitCape => 'Плащ героя';
+
+  @override
+  String get avatarItemAccGlasses => 'Круглі окуляри';
+
+  @override
+  String get avatarItemAccScarf => 'Теплий шарф';
+
+  @override
+  String get avatarItemAccHeadphones => 'Навушники';
+
+  @override
+  String get avatarItemAccSparkAura => 'Аура іскри';
+
+  @override
+  String get avatarItemHatBeanie => 'В\'язана шапка';
+
+  @override
+  String get avatarItemHatCap => 'Кепка';
+
+  @override
+  String get avatarItemHatWizard => 'Капелюх чарівника';
+
+  @override
+  String get avatarItemHatCrown => 'Корона легенди';
+
+  @override
   String get settingsTitle => 'Налаштування';
 
   @override

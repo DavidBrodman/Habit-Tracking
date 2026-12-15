@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_spark/app.dart';
+import 'package:habit_spark/features/avatar/models/avatar_item.dart';
 import 'package:habit_spark/features/habits/data/habit_repository.dart';
 import 'package:habit_spark/features/habits/habits_controller.dart';
 import 'package:habit_spark/features/habits/models/habit.dart';
@@ -10,6 +11,8 @@ import 'package:material_ui/material_ui.dart';
 class _InMemoryHabitRepository implements HabitRepository {
   final Map<String, Habit> _habits = {};
   final Map<String, Map<String, HabitCompletion>> _completionsByDate = {};
+  final Set<String> _unlockedAvatarItems = {};
+  final Map<AvatarSlot, String> _equippedAvatarItems = {};
   int _tokenBalance = 0;
   String? _lastComebackBonusDate;
 
@@ -119,6 +122,56 @@ class _InMemoryHabitRepository implements HabitRepository {
   }
 
   @override
+  Future<Set<String>> getUnlockedAvatarItems() async =>
+      Set<String>.from(_unlockedAvatarItems);
+
+  @override
+  Future<Map<AvatarSlot, String>> getEquippedAvatarItems() async =>
+      Map<AvatarSlot, String>.from(_equippedAvatarItems);
+
+  @override
+  Future<AvatarPurchaseResult> purchaseAvatarItem({
+    required String itemId,
+    required int price,
+  }) async {
+    if (_unlockedAvatarItems.contains(itemId)) {
+      return AvatarPurchaseResult(
+        status: AvatarPurchaseStatus.alreadyOwned,
+        newTokenBalance: _tokenBalance,
+      );
+    }
+    if (_tokenBalance < price) {
+      return AvatarPurchaseResult(
+        status: AvatarPurchaseStatus.insufficientTokens,
+        newTokenBalance: _tokenBalance,
+      );
+    }
+    _tokenBalance -= price;
+    _unlockedAvatarItems.add(itemId);
+    return AvatarPurchaseResult(
+      status: AvatarPurchaseStatus.success,
+      newTokenBalance: _tokenBalance,
+    );
+  }
+
+  @override
+  Future<void> unlockAvatarItem(String itemId) async {
+    _unlockedAvatarItems.add(itemId);
+  }
+
+  @override
+  Future<void> setEquippedAvatarItem({
+    required AvatarSlot slot,
+    String? itemId,
+  }) async {
+    if (itemId == null) {
+      _equippedAvatarItems.remove(slot);
+    } else {
+      _equippedAvatarItems[slot] = itemId;
+    }
+  }
+
+  @override
   Future<void> close() async {}
 }
 
@@ -145,7 +198,8 @@ void main() {
 
     await tester.tap(find.text('Avatar'));
     await tester.pumpAndSettle();
-    expect(find.text('Avatar & Shop'), findsOneWidget);
+    expect(find.text('Background'), findsOneWidget);
+    expect(find.text('Morning Meadow'), findsOneWidget);
 
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
@@ -436,6 +490,157 @@ void main() {
       expect(find.text('Daily walk'), findsOneWidget);
       expect(find.text('Current: 2 days'), findsOneWidget);
       expect(find.text('Best: 2 days'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Avatar & Shop buys items with tokens, equips/unequips slots, and enforces streak milestones',
+    (WidgetTester tester) async {
+      final repository = _InMemoryHabitRepository();
+      var currentNow = DateTime(2026, 12, 9, 10, 0);
+
+      final habitsController = HabitsController(
+        repository: repository,
+        nowProvider: () => currentNow,
+      );
+      await habitsController.load();
+
+      final habit = await habitsController.createHabit(
+        title: 'Meditation',
+        scheduledWeekdays: const [1, 2, 3, 4, 5, 6, 7],
+        colorKey: 'indigo',
+        iconKey: 'meditation',
+      );
+
+      // Complete 7 days in a row (Dec 9..Dec 15) -> 70 tokens & 7-day best streak!
+      for (var day = 9; day <= 15; day++) {
+        currentNow = DateTime(2026, 12, day, 10, 0);
+        await habitsController.load();
+        await habitsController.completeFull(habit.id);
+      }
+      expect(habitsController.tokenBalance, 70);
+      expect(habitsController.bestStreak, 7);
+
+      await tester.pumpWidget(
+        HabitSparkApp(
+          settingsController: SettingsController(
+            initialLanguage: AppLanguage.en,
+            initialOnboardingCompleted: true,
+          ),
+          habitsController: habitsController,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Avatar'));
+      await tester.pumpAndSettle();
+
+      // Header shows balance & best streak.
+      expect(find.text('70 tokens'), findsOneWidget);
+      expect(find.text('Best streak: 7 days'), findsOneWidget);
+
+      final verticalScrollable = find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+
+      // Buy Morning Meadow (15 tokens) -> balance becomes 55.
+      final meadowCard = find.byKey(
+        const ValueKey<String>('avatar_item_bg_meadow'),
+      );
+      await tester.ensureVisible(meadowCard);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(of: meadowCard, matching: find.text('Buy (15)')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(habitsController.tokenBalance, 55);
+
+      // Equip Morning Meadow -> state becomes Equipped.
+      await tester.tap(
+        find.descendant(of: meadowCard, matching: find.text('Equip')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        habitsController.avatarEquipment.background?.id,
+        'bg_meadow',
+      );
+      expect(
+        find.descendant(of: meadowCard, matching: find.text('Equipped')),
+        findsOneWidget,
+      );
+
+      // Unequip Morning Meadow -> returns to base slot.
+      await tester.tap(
+        find.descendant(of: meadowCard, matching: find.text('Equipped')),
+      );
+      await tester.pumpAndSettle();
+      expect(habitsController.avatarEquipment.background, isNull);
+      expect(
+        find.descendant(of: meadowCard, matching: find.text('Equip')),
+        findsOneWidget,
+      );
+
+      // 30-day milestone background is still locked.
+      final auroraCard = find.byKey(
+        const ValueKey<String>('avatar_item_bg_aurora'),
+      );
+      await tester.scrollUntilVisible(
+        auroraCard,
+        200,
+        scrollable: verticalScrollable,
+      );
+      expect(
+        find.descendant(of: auroraCard, matching: find.text('Streak 30d')),
+        findsOneWidget,
+      );
+
+      // Scroll back up to verify updated token balance and switch to Accessories.
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 500));
+      await tester.pumpAndSettle();
+      expect(find.text('55 tokens'), findsOneWidget);
+
+      await tester.tap(find.text('Accessories'));
+      await tester.pumpAndSettle();
+
+      final sparkAuraCard = find.byKey(
+        const ValueKey<String>('avatar_item_acc_spark_aura'),
+      );
+      await tester.scrollUntilVisible(
+        sparkAuraCard,
+        200,
+        scrollable: verticalScrollable,
+      );
+      expect(
+        find.descendant(of: sparkAuraCard, matching: find.text('Equip')),
+        findsOneWidget,
+      );
+
+      // Switch to Outfit and try to buy Hero Cape (90 tokens) with 55 tokens -> Not enough tokens SnackBar!
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 500));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Outfit'));
+      await tester.pumpAndSettle();
+
+      final capeBuyButton = find.descendant(
+        of: find.byKey(const ValueKey<String>('avatar_item_outfit_cape')),
+        matching: find.text('Buy (90)'),
+      );
+      await tester.scrollUntilVisible(
+        capeBuyButton,
+        200,
+        scrollable: verticalScrollable,
+      );
+      await tester.ensureVisible(capeBuyButton);
+      await tester.pumpAndSettle();
+      await tester.tap(capeBuyButton);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Not enough tokens'), findsOneWidget);
+      expect(habitsController.tokenBalance, 55);
     },
   );
 }

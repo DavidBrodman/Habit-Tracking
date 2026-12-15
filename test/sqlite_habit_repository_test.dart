@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_spark/features/avatar/models/avatar_item.dart';
 import 'package:habit_spark/features/habits/data/habit_database.dart';
 import 'package:habit_spark/features/habits/data/habit_repository.dart';
 import 'package:habit_spark/features/habits/models/habit.dart';
@@ -198,6 +199,70 @@ void main() {
       expect(allHistory, hasLength(4));
       expect(allHistory.first.dateKey, '2026-12-12');
       expect(allHistory.last.dateKey, '2026-12-15');
+    },
+  );
+
+  test(
+    'persists avatar item purchases, token deduction, and slot equipment in SQLite',
+    () async {
+      final habit = buildHabit();
+      await repository.saveHabit(habit);
+
+      // Cannot buy without enough tokens.
+      var purchase = await repository.purchaseAvatarItem(
+        itemId: 'bg_meadow',
+        price: 15,
+      );
+      expect(purchase.status, AvatarPurchaseStatus.insufficientTokens);
+      expect(purchase.newTokenBalance, 0);
+      expect(await repository.getUnlockedAvatarItems(), isEmpty);
+
+      // Earn 20 tokens across 2 days.
+      await repository.completeHabit(
+        habitId: habit.id,
+        dateKey: '2026-12-14',
+        targetType: CompletionType.full,
+      );
+      await repository.completeHabit(
+        habitId: habit.id,
+        dateKey: '2026-12-15',
+        targetType: CompletionType.full,
+      );
+      expect(await repository.getTokenBalance(), 20);
+
+      // Buy bg_meadow for 15 tokens -> balance becomes 5.
+      purchase = await repository.purchaseAvatarItem(
+        itemId: 'bg_meadow',
+        price: 15,
+      );
+      expect(purchase.status, AvatarPurchaseStatus.success);
+      expect(purchase.newTokenBalance, 5);
+      expect(await repository.getTokenBalance(), 5);
+      expect(await repository.getUnlockedAvatarItems(), contains('bg_meadow'));
+
+      // Repurchasing returns alreadyOwned without charging again.
+      purchase = await repository.purchaseAvatarItem(
+        itemId: 'bg_meadow',
+        price: 15,
+      );
+      expect(purchase.status, AvatarPurchaseStatus.alreadyOwned);
+      expect(await repository.getTokenBalance(), 5);
+
+      // Equip and unequip slots.
+      await repository.setEquippedAvatarItem(
+        slot: AvatarSlot.background,
+        itemId: 'bg_meadow',
+      );
+      expect(
+        (await repository.getEquippedAvatarItems())[AvatarSlot.background],
+        'bg_meadow',
+      );
+
+      await repository.setEquippedAvatarItem(
+        slot: AvatarSlot.background,
+        itemId: null,
+      );
+      expect(await repository.getEquippedAvatarItems(), isEmpty);
     },
   );
 }

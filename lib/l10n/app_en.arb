@@ -484,6 +484,155 @@
   "@avatarPlaceholderSubtitle": {
     "description": "Placeholder subtitle on the Avatar screen"
   },
+  "avatarBestStreakLabel": "Best streak: {days}",
+  "@avatarBestStreakLabel": {
+    "description": "Best streak badge shown on the Avatar screen",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "avatarSlotBackground": "Background",
+  "@avatarSlotBackground": {
+    "description": "Category tab label for avatar backgrounds"
+  },
+  "avatarSlotOutfit": "Outfit",
+  "@avatarSlotOutfit": {
+    "description": "Category tab label for avatar outfits"
+  },
+  "avatarSlotAccessory": "Accessories",
+  "@avatarSlotAccessory": {
+    "description": "Category tab label for avatar accessories"
+  },
+  "avatarSlotHat": "Hats",
+  "@avatarSlotHat": {
+    "description": "Category tab label for avatar hats"
+  },
+  "avatarBuyForTokens": "Buy ({price})",
+  "@avatarBuyForTokens": {
+    "description": "Button label to buy an avatar item for tokens",
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "avatarLockedMilestone": "Streak {days}d",
+  "@avatarLockedMilestone": {
+    "description": "Compact locked status label for a milestone item",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "avatarLockedBadge": "Locked",
+  "@avatarLockedBadge": {
+    "description": "Locked badge label on milestone item cards"
+  },
+  "avatarEquipButton": "Equip",
+  "@avatarEquipButton": {
+    "description": "Button label to equip an unlocked item"
+  },
+  "avatarEquippedButton": "Equipped",
+  "@avatarEquippedButton": {
+    "description": "Button label when an item is currently equipped"
+  },
+  "avatarUnequipTooltip": "Tap to unequip",
+  "@avatarUnequipTooltip": {
+    "description": "Tooltip indicating tapping an equipped item unequips it"
+  },
+  "avatarUnequipSlotButton": "Reset slot",
+  "@avatarUnequipSlotButton": {
+    "description": "Button label to unequip current item in the selected category"
+  },
+  "avatarInsufficientTokens": "Not enough tokens",
+  "@avatarInsufficientTokens": {
+    "description": "SnackBar message when user cannot afford an item"
+  },
+  "avatarPurchasedMessage": "Unlocked: {itemName}",
+  "@avatarPurchasedMessage": {
+    "description": "SnackBar message after buying an avatar item",
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      }
+    }
+  },
+  "avatarMilestoneRequirementMessage": "Reach a {days}-day best streak to unlock",
+  "@avatarMilestoneRequirementMessage": {
+    "description": "SnackBar message when tapping a locked milestone item",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "avatarItemBgMeadow": "Morning Meadow",
+  "@avatarItemBgMeadow": {
+    "description": "Avatar background item name"
+  },
+  "avatarItemBgSunset": "Sunset Glow",
+  "@avatarItemBgSunset": {
+    "description": "Avatar background item name"
+  },
+  "avatarItemBgNightSky": "Starry Night",
+  "@avatarItemBgNightSky": {
+    "description": "Avatar background item name"
+  },
+  "avatarItemBgAurora": "Northern Lights",
+  "@avatarItemBgAurora": {
+    "description": "Avatar milestone background item name"
+  },
+  "avatarItemOutfitHoodie": "Cozy Hoodie",
+  "@avatarItemOutfitHoodie": {
+    "description": "Avatar outfit item name"
+  },
+  "avatarItemOutfitSport": "Runner Jacket",
+  "@avatarItemOutfitSport": {
+    "description": "Avatar outfit item name"
+  },
+  "avatarItemOutfitBlazer": "Smart Blazer",
+  "@avatarItemOutfitBlazer": {
+    "description": "Avatar outfit item name"
+  },
+  "avatarItemOutfitCape": "Hero Cape",
+  "@avatarItemOutfitCape": {
+    "description": "Avatar outfit item name"
+  },
+  "avatarItemAccGlasses": "Round Glasses",
+  "@avatarItemAccGlasses": {
+    "description": "Avatar accessory item name"
+  },
+  "avatarItemAccScarf": "Warm Scarf",
+  "@avatarItemAccScarf": {
+    "description": "Avatar accessory item name"
+  },
+  "avatarItemAccHeadphones": "Headphones",
+  "@avatarItemAccHeadphones": {
+    "description": "Avatar accessory item name"
+  },
+  "avatarItemAccSparkAura": "Spark Aura",
+  "@avatarItemAccSparkAura": {
+    "description": "Avatar milestone accessory item name"
+  },
+  "avatarItemHatBeanie": "Knit Beanie",
+  "@avatarItemHatBeanie": {
+    "description": "Avatar hat item name"
+  },
+  "avatarItemHatCap": "Street Cap",
+  "@avatarItemHatCap": {
+    "description": "Avatar hat item name"
+  },
+  "avatarItemHatWizard": "Wizard Hat",
+  "@avatarItemHatWizard": {
+    "description": "Avatar hat item name"
+  },
+  "avatarItemHatCrown": "Legend Crown",
+  "@avatarItemHatCrown": {
+    "description": "Avatar milestone hat item name"
+  },
   "settingsTitle": "Settings",
   "@settingsTitle": {
     "description": "App bar title on the Settings screen"

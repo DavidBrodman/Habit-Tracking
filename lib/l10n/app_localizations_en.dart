@@ -365,6 +365,109 @@ class AppLocalizationsEn extends AppLocalizations {
       'Spend earned tokens and unlock milestone items to customize your avatar.';
 
   @override
+  String avatarBestStreakLabel(String days) {
+    return 'Best streak: $days';
+  }
+
+  @override
+  String get avatarSlotBackground => 'Background';
+
+  @override
+  String get avatarSlotOutfit => 'Outfit';
+
+  @override
+  String get avatarSlotAccessory => 'Accessories';
+
+  @override
+  String get avatarSlotHat => 'Hats';
+
+  @override
+  String avatarBuyForTokens(int price) {
+    return 'Buy ($price)';
+  }
+
+  @override
+  String avatarLockedMilestone(int days) {
+    return 'Streak ${days}d';
+  }
+
+  @override
+  String get avatarLockedBadge => 'Locked';
+
+  @override
+  String get avatarEquipButton => 'Equip';
+
+  @override
+  String get avatarEquippedButton => 'Equipped';
+
+  @override
+  String get avatarUnequipTooltip => 'Tap to unequip';
+
+  @override
+  String get avatarUnequipSlotButton => 'Reset slot';
+
+  @override
+  String get avatarInsufficientTokens => 'Not enough tokens';
+
+  @override
+  String avatarPurchasedMessage(String itemName) {
+    return 'Unlocked: $itemName';
+  }
+
+  @override
+  String avatarMilestoneRequirementMessage(int days) {
+    return 'Reach a $days-day best streak to unlock';
+  }
+
+  @override
+  String get avatarItemBgMeadow => 'Morning Meadow';
+
+  @override
+  String get avatarItemBgSunset => 'Sunset Glow';
+
+  @override
+  String get avatarItemBgNightSky => 'Starry Night';
+
+  @override
+  String get avatarItemBgAurora => 'Northern Lights';
+
+  @override
+  String get avatarItemOutfitHoodie => 'Cozy Hoodie';
+
+  @override
+  String get avatarItemOutfitSport => 'Runner Jacket';
+
+  @override
+  String get avatarItemOutfitBlazer => 'Smart Blazer';
+
+  @override
+  String get avatarItemOutfitCape => 'Hero Cape';
+
+  @override
+  String get avatarItemAccGlasses => 'Round Glasses';
+
+  @override
+  String get avatarItemAccScarf => 'Warm Scarf';
+
+  @override
+  String get avatarItemAccHeadphones => 'Headphones';
+
+  @override
+  String get avatarItemAccSparkAura => 'Spark Aura';
+
+  @override
+  String get avatarItemHatBeanie => 'Knit Beanie';
+
+  @override
+  String get avatarItemHatCap => 'Street Cap';
+
+  @override
+  String get avatarItemHatWizard => 'Wizard Hat';
+
+  @override
+  String get avatarItemHatCrown => 'Legend Crown';
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override

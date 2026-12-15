@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:habit_spark/features/avatar/data/avatar_catalog.dart';
+import 'package:habit_spark/features/avatar/models/avatar_item.dart';
 import 'package:habit_spark/features/habits/data/habit_repository.dart';
 import 'package:habit_spark/features/habits/models/habit.dart';
 import 'package:habit_spark/features/habits/models/habit_completion.dart';
@@ -21,6 +23,8 @@ class HabitsController extends ChangeNotifier {
   List<Habit> _allHabits = const [];
   List<HabitCompletion> _allCompletions = const [];
   Map<String, HabitCompletion> _todayCompletions = {};
+  Set<String> _unlockedAvatarItemIds = <String>{};
+  Map<AvatarSlot, String> _equippedAvatarItems = <AvatarSlot, String>{};
   int _tokenBalance = 0;
   String? _loadedDateKey;
 
@@ -49,6 +53,27 @@ class HabitsController extends ChangeNotifier {
 
   int get tokenBalance => _tokenBalance;
 
+  int get bestStreak => progressSummary.overallBestStreak;
+
+  AvatarEquipment get avatarEquipment => AvatarEquipment(
+    background: AvatarCatalog.byId(_equippedAvatarItems[AvatarSlot.background]),
+    outfit: AvatarCatalog.byId(_equippedAvatarItems[AvatarSlot.outfit]),
+    accessory: AvatarCatalog.byId(_equippedAvatarItems[AvatarSlot.accessory]),
+    hat: AvatarCatalog.byId(_equippedAvatarItems[AvatarSlot.hat]),
+  );
+
+  bool isAvatarItemUnlocked(AvatarItem item) {
+    if (_unlockedAvatarItemIds.contains(item.id)) return true;
+    final required = item.requiredStreak;
+    return required != null && bestStreak >= required;
+  }
+
+  bool isAvatarItemEquipped(AvatarItem item) =>
+      _equippedAvatarItems[item.slot] == item.id;
+
+  bool hasEquippedInSlot(AvatarSlot slot) =>
+      _equippedAvatarItems.containsKey(slot);
+
   CompletionType completionForToday(String habitId) =>
       _todayCompletions[habitId]?.type ?? CompletionType.none;
 
@@ -70,6 +95,8 @@ class HabitsController extends ChangeNotifier {
     final habits = await _repository.getActiveHabits();
     final allCompletions = await _repository.getAllCompletions();
     final balance = await _repository.getTokenBalance();
+    final unlockedItems = await _repository.getUnlockedAvatarItems();
+    final equippedItems = await _repository.getEquippedAvatarItems();
 
     _allHabits = habits;
     _allCompletions = allCompletions;
@@ -78,7 +105,12 @@ class HabitsController extends ChangeNotifier {
         if (completion.dateKey == dateKey) completion.habitId: completion,
     };
     _tokenBalance = balance;
+    _unlockedAvatarItemIds = Set<String>.from(unlockedItems);
+    _equippedAvatarItems = Map<AvatarSlot, String>.from(equippedItems);
     _loadedDateKey = dateKey;
+
+    await _syncMilestoneUnlocks();
+
     _isLoading = false;
     _safeNotify();
   }
@@ -211,8 +243,67 @@ class HabitsController extends ChangeNotifier {
     ];
     _tokenBalance = result.newTokenBalance;
     _loadedDateKey = dateKey;
+    await _syncMilestoneUnlocks();
     _safeNotify();
     return result;
+  }
+
+  Future<void> _syncMilestoneUnlocks() async {
+    final currentBest = bestStreak;
+    for (final item in AvatarCatalog.milestoneItems) {
+      final required = item.requiredStreak;
+      if (required != null &&
+          currentBest >= required &&
+          !_unlockedAvatarItemIds.contains(item.id)) {
+        await _repository.unlockAvatarItem(item.id);
+        _unlockedAvatarItemIds = {..._unlockedAvatarItemIds, item.id};
+      }
+    }
+  }
+
+  Future<AvatarPurchaseResult> purchaseAvatarItem(AvatarItem item) async {
+    final price = item.price;
+    if (price == null) {
+      return AvatarPurchaseResult(
+        status: AvatarPurchaseStatus.insufficientTokens,
+        newTokenBalance: _tokenBalance,
+      );
+    }
+
+    final result = await _repository.purchaseAvatarItem(
+      itemId: item.id,
+      price: price,
+    );
+
+    if (result.status == AvatarPurchaseStatus.success) {
+      _tokenBalance = result.newTokenBalance;
+      _unlockedAvatarItemIds = {..._unlockedAvatarItemIds, item.id};
+      _safeNotify();
+    } else if (result.status == AvatarPurchaseStatus.alreadyOwned) {
+      _unlockedAvatarItemIds = {..._unlockedAvatarItemIds, item.id};
+      _safeNotify();
+    }
+
+    return result;
+  }
+
+  Future<void> equipAvatarItem(AvatarItem item) async {
+    if (!isAvatarItemUnlocked(item)) return;
+    if (_equippedAvatarItems[item.slot] == item.id) return;
+
+    await _repository.setEquippedAvatarItem(slot: item.slot, itemId: item.id);
+    _equippedAvatarItems = {..._equippedAvatarItems, item.slot: item.id};
+    _safeNotify();
+  }
+
+  Future<void> unequipAvatarSlot(AvatarSlot slot) async {
+    if (!_equippedAvatarItems.containsKey(slot)) return;
+
+    await _repository.setEquippedAvatarItem(slot: slot, itemId: null);
+    final updated = Map<AvatarSlot, String>.from(_equippedAvatarItems)
+      ..remove(slot);
+    _equippedAvatarItems = updated;
+    _safeNotify();
   }
 
   String _generateId(DateTime now) {

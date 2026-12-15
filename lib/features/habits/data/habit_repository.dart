@@ -1,7 +1,20 @@
+import 'package:habit_spark/features/avatar/models/avatar_item.dart';
 import 'package:habit_spark/features/habits/data/habit_database.dart';
 import 'package:habit_spark/features/habits/models/habit.dart';
 import 'package:habit_spark/features/habits/models/habit_completion.dart';
 import 'package:sqflite/sqflite.dart';
+
+enum AvatarPurchaseStatus { success, insufficientTokens, alreadyOwned }
+
+class AvatarPurchaseResult {
+  const AvatarPurchaseResult({
+    required this.status,
+    required this.newTokenBalance,
+  });
+
+  final AvatarPurchaseStatus status;
+  final int newTokenBalance;
+}
 
 class CompletionUpdateResult {
   const CompletionUpdateResult({
@@ -38,6 +51,22 @@ abstract class HabitRepository {
     required String habitId,
     required String dateKey,
     required CompletionType targetType,
+  });
+
+  Future<Set<String>> getUnlockedAvatarItems();
+
+  Future<Map<AvatarSlot, String>> getEquippedAvatarItems();
+
+  Future<AvatarPurchaseResult> purchaseAvatarItem({
+    required String itemId,
+    required int price,
+  });
+
+  Future<void> unlockAvatarItem(String itemId);
+
+  Future<void> setEquippedAvatarItem({
+    required AvatarSlot slot,
+    String? itemId,
   });
 
   Future<void> close();
@@ -248,6 +277,126 @@ class SqliteHabitRepository implements HabitRepository {
         wasUpdated: true,
       );
     });
+  }
+
+  @override
+  Future<Set<String>> getUnlockedAvatarItems() async {
+    final db = await _database.database;
+    final rows = await db.query(HabitDatabase.avatarUnlockedTable);
+    return {for (final row in rows) row['item_id']! as String};
+  }
+
+  @override
+  Future<Map<AvatarSlot, String>> getEquippedAvatarItems() async {
+    final db = await _database.database;
+    final rows = await db.query(HabitDatabase.avatarEquipmentTable);
+    final result = <AvatarSlot, String>{};
+    for (final row in rows) {
+      final slot = AvatarSlot.fromStorage(row['slot'] as String?);
+      final itemId = row['item_id'] as String?;
+      if (slot != null && itemId != null && itemId.isNotEmpty) {
+        result[slot] = itemId;
+      }
+    }
+    return result;
+  }
+
+  @override
+  Future<AvatarPurchaseResult> purchaseAvatarItem({
+    required String itemId,
+    required int price,
+  }) async {
+    final db = await _database.database;
+    final now = DateTime.now().millisecondsSinceEpoch;
+
+    return db.transaction((txn) async {
+      final statsRows = await txn.query(
+        HabitDatabase.userStatsTable,
+        where: 'id = ?',
+        whereArgs: [1],
+        limit: 1,
+      );
+      final currentBalance = statsRows.isEmpty
+          ? 0
+          : statsRows.first['token_balance']! as int;
+
+      final existingItem = await txn.query(
+        HabitDatabase.avatarUnlockedTable,
+        where: 'item_id = ?',
+        whereArgs: [itemId],
+        limit: 1,
+      );
+      if (existingItem.isNotEmpty) {
+        return AvatarPurchaseResult(
+          status: AvatarPurchaseStatus.alreadyOwned,
+          newTokenBalance: currentBalance,
+        );
+      }
+
+      if (currentBalance < price) {
+        return AvatarPurchaseResult(
+          status: AvatarPurchaseStatus.insufficientTokens,
+          newTokenBalance: currentBalance,
+        );
+      }
+
+      final updatedBalance = currentBalance - price;
+      await txn.update(
+        HabitDatabase.userStatsTable,
+        {'token_balance': updatedBalance, 'updated_at': now},
+        where: 'id = ?',
+        whereArgs: [1],
+      );
+
+      await txn.insert(
+        HabitDatabase.avatarUnlockedTable,
+        {'item_id': itemId, 'unlocked_at': now},
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
+
+      return AvatarPurchaseResult(
+        status: AvatarPurchaseStatus.success,
+        newTokenBalance: updatedBalance,
+      );
+    });
+  }
+
+  @override
+  Future<void> unlockAvatarItem(String itemId) async {
+    final db = await _database.database;
+    await db.insert(
+      HabitDatabase.avatarUnlockedTable,
+      {
+        'item_id': itemId,
+        'unlocked_at': DateTime.now().millisecondsSinceEpoch,
+      },
+      conflictAlgorithm: ConflictAlgorithm.ignore,
+    );
+  }
+
+  @override
+  Future<void> setEquippedAvatarItem({
+    required AvatarSlot slot,
+    String? itemId,
+  }) async {
+    final db = await _database.database;
+    if (itemId == null) {
+      await db.delete(
+        HabitDatabase.avatarEquipmentTable,
+        where: 'slot = ?',
+        whereArgs: [slot.storageValue],
+      );
+    } else {
+      await db.insert(
+        HabitDatabase.avatarEquipmentTable,
+        {
+          'slot': slot.storageValue,
+          'item_id': itemId,
+          'updated_at': DateTime.now().millisecondsSinceEpoch,
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    }
   }
 
   @override

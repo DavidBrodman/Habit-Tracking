@@ -682,6 +682,192 @@ abstract class AppLocalizations {
   /// **'Spend earned tokens and unlock milestone items to customize your avatar.'**
   String get avatarPlaceholderSubtitle;
 
+  /// Best streak badge shown on the Avatar screen
+  ///
+  /// In en, this message translates to:
+  /// **'Best streak: {days}'**
+  String avatarBestStreakLabel(String days);
+
+  /// Category tab label for avatar backgrounds
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get avatarSlotBackground;
+
+  /// Category tab label for avatar outfits
+  ///
+  /// In en, this message translates to:
+  /// **'Outfit'**
+  String get avatarSlotOutfit;
+
+  /// Category tab label for avatar accessories
+  ///
+  /// In en, this message translates to:
+  /// **'Accessories'**
+  String get avatarSlotAccessory;
+
+  /// Category tab label for avatar hats
+  ///
+  /// In en, this message translates to:
+  /// **'Hats'**
+  String get avatarSlotHat;
+
+  /// Button label to buy an avatar item for tokens
+  ///
+  /// In en, this message translates to:
+  /// **'Buy ({price})'**
+  String avatarBuyForTokens(int price);
+
+  /// Compact locked status label for a milestone item
+  ///
+  /// In en, this message translates to:
+  /// **'Streak {days}d'**
+  String avatarLockedMilestone(int days);
+
+  /// Locked badge label on milestone item cards
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get avatarLockedBadge;
+
+  /// Button label to equip an unlocked item
+  ///
+  /// In en, this message translates to:
+  /// **'Equip'**
+  String get avatarEquipButton;
+
+  /// Button label when an item is currently equipped
+  ///
+  /// In en, this message translates to:
+  /// **'Equipped'**
+  String get avatarEquippedButton;
+
+  /// Tooltip indicating tapping an equipped item unequips it
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to unequip'**
+  String get avatarUnequipTooltip;
+
+  /// Button label to unequip current item in the selected category
+  ///
+  /// In en, this message translates to:
+  /// **'Reset slot'**
+  String get avatarUnequipSlotButton;
+
+  /// SnackBar message when user cannot afford an item
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough tokens'**
+  String get avatarInsufficientTokens;
+
+  /// SnackBar message after buying an avatar item
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked: {itemName}'**
+  String avatarPurchasedMessage(String itemName);
+
+  /// SnackBar message when tapping a locked milestone item
+  ///
+  /// In en, this message translates to:
+  /// **'Reach a {days}-day best streak to unlock'**
+  String avatarMilestoneRequirementMessage(int days);
+
+  /// Avatar background item name
+  ///
+  /// In en, this message translates to:
+  /// **'Morning Meadow'**
+  String get avatarItemBgMeadow;
+
+  /// Avatar background item name
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset Glow'**
+  String get avatarItemBgSunset;
+
+  /// Avatar background item name
+  ///
+  /// In en, this message translates to:
+  /// **'Starry Night'**
+  String get avatarItemBgNightSky;
+
+  /// Avatar milestone background item name
+  ///
+  /// In en, this message translates to:
+  /// **'Northern Lights'**
+  String get avatarItemBgAurora;
+
+  /// Avatar outfit item name
+  ///
+  /// In en, this message translates to:
+  /// **'Cozy Hoodie'**
+  String get avatarItemOutfitHoodie;
+
+  /// Avatar outfit item name
+  ///
+  /// In en, this message translates to:
+  /// **'Runner Jacket'**
+  String get avatarItemOutfitSport;
+
+  /// Avatar outfit item name
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Blazer'**
+  String get avatarItemOutfitBlazer;
+
+  /// Avatar outfit item name
+  ///
+  /// In en, this message translates to:
+  /// **'Hero Cape'**
+  String get avatarItemOutfitCape;
+
+  /// Avatar accessory item name
+  ///
+  /// In en, this message translates to:
+  /// **'Round Glasses'**
+  String get avatarItemAccGlasses;
+
+  /// Avatar accessory item name
+  ///
+  /// In en, this message translates to:
+  /// **'Warm Scarf'**
+  String get avatarItemAccScarf;
+
+  /// Avatar accessory item name
+  ///
+  /// In en, this message translates to:
+  /// **'Headphones'**
+  String get avatarItemAccHeadphones;
+
+  /// Avatar milestone accessory item name
+  ///
+  /// In en, this message translates to:
+  /// **'Spark Aura'**
+  String get avatarItemAccSparkAura;
+
+  /// Avatar hat item name
+  ///
+  /// In en, this message translates to:
+  /// **'Knit Beanie'**
+  String get avatarItemHatBeanie;
+
+  /// Avatar hat item name
+  ///
+  /// In en, this message translates to:
+  /// **'Street Cap'**
+  String get avatarItemHatCap;
+
+  /// Avatar hat item name
+  ///
+  /// In en, this message translates to:
+  /// **'Wizard Hat'**
+  String get avatarItemHatWizard;
+
+  /// Avatar milestone hat item name
+  ///
+  /// In en, this message translates to:
+  /// **'Legend Crown'**
+  String get avatarItemHatCrown;
+
   /// App bar title on the Settings screen
   ///
   /// In en, this message translates to:
