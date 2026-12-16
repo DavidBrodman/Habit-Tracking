@@ -24,6 +24,8 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
   late Set<int> _selectedWeekdays;
   late String _selectedColorKey;
   late String _selectedIconKey;
+  late bool _reminderEnabled;
+  late TimeOfDay _reminderTime;
   bool _showScheduleError = false;
   bool _isSaving = false;
 
@@ -55,6 +57,14 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
         : _allWeekdays.toSet();
     _selectedColorKey = existing?.colorKey ?? HabitStyles.defaultColorKey;
     _selectedIconKey = existing?.iconKey ?? HabitStyles.defaultIconKey;
+    _reminderEnabled = existing?.reminderEnabled ?? false;
+    _reminderTime =
+        (existing?.reminderHour != null && existing?.reminderMinute != null)
+        ? TimeOfDay(
+            hour: existing!.reminderHour!,
+            minute: existing.reminderMinute!,
+          )
+        : const TimeOfDay(hour: 9, minute: 0);
 
     _titleController.addListener(_onPreviewChanged);
     _stackController.addListener(_onPreviewChanged);
@@ -98,6 +108,42 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
     });
   }
 
+  Future<void> _onReminderToggled(bool enabled) async {
+    if (!enabled) {
+      setState(() => _reminderEnabled = false);
+      return;
+    }
+
+    final granted = await context
+        .read<HabitsController>()
+        .requestNotificationPermission();
+    if (!mounted) return;
+
+    if (granted) {
+      setState(() => _reminderEnabled = true);
+    } else {
+      setState(() => _reminderEnabled = false);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            content: Text(context.l10n.habitFormReminderPermissionDenied),
+          ),
+        );
+    }
+  }
+
+  Future<void> _pickReminderTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _reminderTime,
+    );
+    if (picked != null && mounted) {
+      setState(() => _reminderTime = picked);
+    }
+  }
+
   Future<void> _save() async {
     if (_isSaving) return;
 
@@ -110,6 +156,7 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
 
     setState(() => _isSaving = true);
     final controller = context.read<HabitsController>();
+    final l10n = context.l10n;
     final weekdays = _selectedWeekdays.toList()..sort();
 
     try {
@@ -123,6 +170,10 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
           scheduledWeekdays: weekdays,
           colorKey: _selectedColorKey,
           iconKey: _selectedIconKey,
+          reminderEnabled: _reminderEnabled,
+          reminderHour: _reminderEnabled ? _reminderTime.hour : null,
+          reminderMinute: _reminderEnabled ? _reminderTime.minute : null,
+          l10n: l10n,
         );
       } else {
         await controller.createHabit(
@@ -132,6 +183,10 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
           scheduledWeekdays: weekdays,
           colorKey: _selectedColorKey,
           iconKey: _selectedIconKey,
+          reminderEnabled: _reminderEnabled,
+          reminderHour: _reminderEnabled ? _reminderTime.hour : null,
+          reminderMinute: _reminderEnabled ? _reminderTime.minute : null,
+          l10n: l10n,
         );
       }
 
@@ -364,6 +419,63 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
                 ),
               ),
             ],
+            const SizedBox(height: 24),
+            Text(
+              l10n.habitFormReminderSection,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    secondary: Icon(
+                      _reminderEnabled
+                          ? Icons.notifications_active_rounded
+                          : Icons.notifications_off_outlined,
+                      color: _reminderEnabled
+                          ? accentColor
+                          : colorScheme.onSurfaceVariant,
+                    ),
+                    title: Text(l10n.habitFormReminderSwitchLabel),
+                    subtitle: Text(l10n.habitFormReminderSwitchSubtitle),
+                    value: _reminderEnabled,
+                    onChanged: _onReminderToggled,
+                  ),
+                  if (_reminderEnabled) ...[
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    ListTile(
+                      leading: Icon(
+                        Icons.access_time_rounded,
+                        color: accentColor,
+                      ),
+                      title: Text(l10n.habitFormReminderTimeLabel),
+                      trailing: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: accentColor.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          _reminderTime.format(context),
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: accentColor,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      onTap: _pickReminderTime,
+                    ),
+                  ],
+                ],
+              ),
+            ),
             const SizedBox(height: 24),
             Text(
               l10n.habitFormColorLabel,

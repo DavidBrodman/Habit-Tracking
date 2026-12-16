@@ -217,6 +217,44 @@ class AppLocalizationsUk extends AppLocalizations {
   String get habitFormIconLabel => 'Іконка';
 
   @override
+  String get habitFormReminderSection => 'Нагадування';
+
+  @override
+  String get habitFormReminderSwitchLabel => 'Увімкнути нагадування';
+
+  @override
+  String get habitFormReminderSwitchSubtitle =>
+      'Надсилати сповіщення у вибрані дні тижня';
+
+  @override
+  String get habitFormReminderTimeLabel => 'Час нагадування';
+
+  @override
+  String get habitFormReminderPermissionDenied =>
+      'Дозвіл на сповіщення відхилено. Увімкніть сповіщення в налаштуваннях пристрою, щоб отримувати нагадування.';
+
+  @override
+  String get notificationChannelName => 'Нагадування про звички';
+
+  @override
+  String get notificationChannelDescription =>
+      'Заплановані нагадування для ваших щоденних звичок';
+
+  @override
+  String notificationReminderTitle(String habitName) {
+    return 'Час для звички: $habitName';
+  }
+
+  @override
+  String get notificationReminderBodyDefault =>
+      'Зробіть маленький крок сьогодні — навіть 2 хвилини мають значення!';
+
+  @override
+  String notificationReminderBodyTwoMinute(String rule) {
+    return 'Або почніть із 2 хвилин: $rule';
+  }
+
+  @override
   String get weekdayShortMon => 'Пн';
 
   @override

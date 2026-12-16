@@ -214,6 +214,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habitFormIconLabel => 'Icon';
 
   @override
+  String get habitFormReminderSection => 'Reminder';
+
+  @override
+  String get habitFormReminderSwitchLabel => 'Enable reminder';
+
+  @override
+  String get habitFormReminderSwitchSubtitle =>
+      'Notify me on selected days of the week';
+
+  @override
+  String get habitFormReminderTimeLabel => 'Reminder time';
+
+  @override
+  String get habitFormReminderPermissionDenied =>
+      'Notification permission was denied. Enable notifications in system settings to receive reminders.';
+
+  @override
+  String get notificationChannelName => 'Habit reminders';
+
+  @override
+  String get notificationChannelDescription =>
+      'Scheduled reminders for your daily habits';
+
+  @override
+  String notificationReminderTitle(String habitName) {
+    return 'Time for your habit: $habitName';
+  }
+
+  @override
+  String get notificationReminderBodyDefault =>
+      'Take a small step today — even 2 minutes count!';
+
+  @override
+  String notificationReminderBodyTwoMinute(String rule) {
+    return 'Or start with 2 minutes: $rule';
+  }
+
+  @override
   String get weekdayShortMon => 'Mon';
 
   @override

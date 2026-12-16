@@ -41,18 +41,33 @@ void main() {
   }
 
   test('saves, updates, and deletes habits while preserving tokens', () async {
-    final habit = buildHabit();
+    final habit = buildHabit().copyWith(
+      reminderEnabled: true,
+      reminderHour: 8,
+      reminderMinute: 30,
+    );
     await repository.saveHabit(habit);
 
     var habits = await repository.getActiveHabits();
     expect(habits, hasLength(1));
     expect(habits.first.title, 'Read a book');
+    expect(habits.first.reminderEnabled, isTrue);
+    expect(habits.first.reminderHour, 8);
+    expect(habits.first.reminderMinute, 30);
+    expect(habits.first.formattedReminderTime, '08:30');
 
-    final updated = habit.copyWith(title: 'Read 20 pages');
+    final updated = habit.copyWith(
+      title: 'Read 20 pages',
+      reminderEnabled: false,
+      clearReminderTime: true,
+    );
     await repository.saveHabit(updated);
 
     habits = await repository.getActiveHabits();
     expect(habits.first.title, 'Read 20 pages');
+    expect(habits.first.reminderEnabled, isFalse);
+    expect(habits.first.reminderHour, isNull);
+    expect(habits.first.reminderMinute, isNull);
 
     await repository.completeHabit(
       habitId: habit.id,

@@ -6,7 +6,7 @@ class HabitDatabase {
     : _factory = factory ?? databaseFactory;
 
   static const String _databaseName = 'habit_spark.db';
-  static const int _databaseVersion = 3;
+  static const int _databaseVersion = 4;
 
   static const String habitsTable = 'habits';
   static const String completionsTable = 'habit_completions';
@@ -55,7 +55,10 @@ class HabitDatabase {
         icon_key TEXT NOT NULL,
         created_at INTEGER NOT NULL,
         updated_at INTEGER NOT NULL,
-        is_archived INTEGER NOT NULL DEFAULT 0
+        is_archived INTEGER NOT NULL DEFAULT 0,
+        reminder_enabled INTEGER NOT NULL DEFAULT 0,
+        reminder_hour INTEGER,
+        reminder_minute INTEGER
       )
     ''');
 
@@ -110,6 +113,20 @@ class HabitDatabase {
     }
     if (oldVersion < 3) {
       await _createAvatarTables(db);
+    }
+    if (oldVersion < 4) {
+      await db.execute('''
+        ALTER TABLE $habitsTable
+        ADD COLUMN reminder_enabled INTEGER NOT NULL DEFAULT 0
+      ''');
+      await db.execute('''
+        ALTER TABLE $habitsTable
+        ADD COLUMN reminder_hour INTEGER
+      ''');
+      await db.execute('''
+        ALTER TABLE $habitsTable
+        ADD COLUMN reminder_minute INTEGER
+      ''');
     }
   }
 

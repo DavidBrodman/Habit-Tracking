@@ -1,4 +1,5 @@
 import 'package:habit_spark/core/l10n/l10n_extension.dart';
+import 'package:habit_spark/core/notifications/notification_service.dart';
 import 'package:habit_spark/core/theme/app_theme.dart';
 import 'package:habit_spark/features/habits/data/habit_repository.dart';
 import 'package:habit_spark/features/habits/habits_controller.dart';
@@ -14,11 +15,13 @@ class HabitSparkApp extends StatelessWidget {
     this.settingsController,
     this.habitsController,
     this.habitRepository,
+    this.notificationService,
   });
 
   final SettingsController? settingsController;
   final HabitsController? habitsController;
   final HabitRepository? habitRepository;
+  final NotificationService? notificationService;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +43,7 @@ class HabitSparkApp extends StatelessWidget {
           ChangeNotifierProvider<HabitsController>(
             create: (_) => HabitsController(
               repository: habitRepository ?? SqliteHabitRepository(),
+              notificationService: notificationService,
             )..load(),
           ),
       ],

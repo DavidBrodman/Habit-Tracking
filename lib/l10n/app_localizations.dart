@@ -449,6 +449,66 @@ abstract class AppLocalizations {
   /// **'Icon'**
   String get habitFormIconLabel;
 
+  /// Section header for habit reminder settings
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get habitFormReminderSection;
+
+  /// Toggle label to turn habit reminder on or off
+  ///
+  /// In en, this message translates to:
+  /// **'Enable reminder'**
+  String get habitFormReminderSwitchLabel;
+
+  /// Toggle subtitle explaining when notifications fire
+  ///
+  /// In en, this message translates to:
+  /// **'Notify me on selected days of the week'**
+  String get habitFormReminderSwitchSubtitle;
+
+  /// Label for reminder time picker tile
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder time'**
+  String get habitFormReminderTimeLabel;
+
+  /// Warning message shown when notification permission is denied
+  ///
+  /// In en, this message translates to:
+  /// **'Notification permission was denied. Enable notifications in system settings to receive reminders.'**
+  String get habitFormReminderPermissionDenied;
+
+  /// Android notification channel name
+  ///
+  /// In en, this message translates to:
+  /// **'Habit reminders'**
+  String get notificationChannelName;
+
+  /// Android notification channel description
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled reminders for your daily habits'**
+  String get notificationChannelDescription;
+
+  /// Local push notification title for a habit reminder
+  ///
+  /// In en, this message translates to:
+  /// **'Time for your habit: {habitName}'**
+  String notificationReminderTitle(String habitName);
+
+  /// Default notification body when habit has no 2-minute rule
+  ///
+  /// In en, this message translates to:
+  /// **'Take a small step today — even 2 minutes count!'**
+  String get notificationReminderBodyDefault;
+
+  /// Notification body showing the habit's 2-minute rule
+  ///
+  /// In en, this message translates to:
+  /// **'Or start with 2 minutes: {rule}'**
+  String notificationReminderBodyTwoMinute(String rule);
+
   /// Short label for Monday
   ///
   /// In en, this message translates to:

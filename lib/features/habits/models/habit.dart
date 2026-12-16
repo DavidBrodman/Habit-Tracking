@@ -10,6 +10,9 @@ class Habit {
     required this.createdAt,
     required this.updatedAt,
     this.isArchived = false,
+    this.reminderEnabled = false,
+    this.reminderHour,
+    this.reminderMinute,
   }) : scheduledWeekdays = List.unmodifiable(
          (scheduledWeekdays.toSet().toList()..sort()),
        );
@@ -24,6 +27,9 @@ class Habit {
   final DateTime createdAt;
   final DateTime updatedAt;
   final bool isArchived;
+  final bool reminderEnabled;
+  final int? reminderHour;
+  final int? reminderMinute;
 
   bool isScheduledFor(DateTime date) =>
       scheduledWeekdays.contains(date.weekday);
@@ -33,6 +39,16 @@ class Habit {
 
   bool get hasHabitStack =>
       habitStackAnchor != null && habitStackAnchor!.trim().isNotEmpty;
+
+  bool get hasActiveReminder =>
+      reminderEnabled && reminderHour != null && reminderMinute != null;
+
+  String? get formattedReminderTime {
+    final hour = reminderHour;
+    final minute = reminderMinute;
+    if (hour == null || minute == null) return null;
+    return '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+  }
 
   Habit copyWith({
     String? id,
@@ -47,6 +63,10 @@ class Habit {
     DateTime? createdAt,
     DateTime? updatedAt,
     bool? isArchived,
+    bool? reminderEnabled,
+    int? reminderHour,
+    int? reminderMinute,
+    bool clearReminderTime = false,
   }) {
     return Habit(
       id: id ?? this.id,
@@ -63,6 +83,13 @@ class Habit {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       isArchived: isArchived ?? this.isArchived,
+      reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+      reminderHour: clearReminderTime
+          ? null
+          : (reminderHour ?? this.reminderHour),
+      reminderMinute: clearReminderTime
+          ? null
+          : (reminderMinute ?? this.reminderMinute),
     );
   }
 
@@ -78,6 +105,9 @@ class Habit {
       'created_at': createdAt.millisecondsSinceEpoch,
       'updated_at': updatedAt.millisecondsSinceEpoch,
       'is_archived': isArchived ? 1 : 0,
+      'reminder_enabled': reminderEnabled ? 1 : 0,
+      'reminder_hour': reminderHour,
+      'reminder_minute': reminderMinute,
     };
   }
 
@@ -103,6 +133,9 @@ class Habit {
       createdAt: DateTime.fromMillisecondsSinceEpoch(map['created_at']! as int),
       updatedAt: DateTime.fromMillisecondsSinceEpoch(map['updated_at']! as int),
       isArchived: (map['is_archived'] as int? ?? 0) == 1,
+      reminderEnabled: (map['reminder_enabled'] as int? ?? 0) == 1,
+      reminderHour: map['reminder_hour'] as int?,
+      reminderMinute: map['reminder_minute'] as int?,
     );
   }
 }

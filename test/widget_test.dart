@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_spark/app.dart';
+import 'package:habit_spark/core/notifications/notification_service.dart';
 import 'package:habit_spark/features/avatar/models/avatar_item.dart';
 import 'package:habit_spark/features/habits/data/habit_repository.dart';
 import 'package:habit_spark/features/habits/habits_controller.dart';
@@ -173,6 +174,35 @@ class _InMemoryHabitRepository implements HabitRepository {
 
   @override
   Future<void> close() async {}
+}
+
+class _SpyNotificationService implements NotificationService {
+  bool grantPermission = true;
+  int permissionRequests = 0;
+  final List<(Habit, HabitNotificationCopy)> scheduled = [];
+  final List<String> canceledIds = [];
+
+  @override
+  Future<void> initialize() async {}
+
+  @override
+  Future<bool> requestPermissions() async {
+    permissionRequests++;
+    return grantPermission;
+  }
+
+  @override
+  Future<void> scheduleHabitReminders({
+    required Habit habit,
+    required HabitNotificationCopy copy,
+  }) async {
+    scheduled.add((habit, copy));
+  }
+
+  @override
+  Future<void> cancelHabitReminders(String habitId) async {
+    canceledIds.add(habitId);
+  }
 }
 
 void main() {
@@ -641,6 +671,95 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Not enough tokens'), findsOneWidget);
       expect(habitsController.tokenBalance, 55);
+    },
+  );
+
+  testWidgets(
+    'HabitForm requests notification permission, schedules reminders on save, and cancels on delete',
+    (WidgetTester tester) async {
+      final repository = _InMemoryHabitRepository();
+      final spyNotifications = _SpyNotificationService();
+
+      final habitsController = HabitsController(
+        repository: repository,
+        notificationService: spyNotifications,
+        nowProvider: () => DateTime(2026, 12, 16, 10, 0),
+      );
+      await habitsController.load();
+
+      await tester.pumpWidget(
+        HabitSparkApp(
+          settingsController: SettingsController(
+            initialLanguage: AppLanguage.en,
+            initialOnboardingCompleted: true,
+          ),
+          habitsController: habitsController,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Open create form.
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Habit name'),
+        'Stretch',
+      );
+
+      // First test denied permission -> switch stays off and SnackBar appears.
+      spyNotifications.grantPermission = false;
+      final reminderSwitch = find.text('Enable reminder');
+      await tester.scrollUntilVisible(
+        reminderSwitch,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.tap(reminderSwitch);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(spyNotifications.permissionRequests, 1);
+      expect(find.text('Reminder time'), findsNothing);
+      expect(
+        find.textContaining('Notification permission was denied'),
+        findsOneWidget,
+      );
+
+      // Now grant permission -> switch turns on and shows Reminder time.
+      await tester.pumpAndSettle();
+      spyNotifications.grantPermission = true;
+      final switchWidget = find.byType(Switch);
+      await tester.ensureVisible(switchWidget);
+      await tester.pumpAndSettle();
+      await tester.tap(switchWidget);
+      await tester.pumpAndSettle();
+
+      expect(spyNotifications.permissionRequests, 2);
+      expect(find.text('Reminder time'), findsOneWidget);
+
+      // Save habit -> schedules localized reminder.
+      await tester.tap(find.widgetWithText(TextButton, 'Save'));
+      await tester.pumpAndSettle();
+
+      expect(spyNotifications.scheduled, hasLength(1));
+      final (scheduledHabit, copy) = spyNotifications.scheduled.single;
+      expect(scheduledHabit.reminderEnabled, isTrue);
+      expect(scheduledHabit.reminderHour, 9);
+      expect(scheduledHabit.reminderMinute, 0);
+      expect(copy.title, 'Time for your habit: Stretch');
+      expect(find.text('09:00'), findsOneWidget);
+
+      // Swipe left to delete -> cancels habit reminders!
+      final habitDismissible = find.byKey(
+        ValueKey<String>('dismiss_${scheduledHabit.id}'),
+      );
+      await tester.drag(habitDismissible, const Offset(-500, 0));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
+
+      expect(spyNotifications.canceledIds, contains(scheduledHabit.id));
     },
   );
 }

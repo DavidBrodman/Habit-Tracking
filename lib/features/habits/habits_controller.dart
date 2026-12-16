@@ -1,20 +1,26 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:habit_spark/core/notifications/notification_service.dart';
 import 'package:habit_spark/features/avatar/data/avatar_catalog.dart';
 import 'package:habit_spark/features/avatar/models/avatar_item.dart';
 import 'package:habit_spark/features/habits/data/habit_repository.dart';
 import 'package:habit_spark/features/habits/models/habit.dart';
 import 'package:habit_spark/features/habits/models/habit_completion.dart';
 import 'package:habit_spark/features/progress/progress_calculator.dart';
+import 'package:habit_spark/l10n/app_localizations.dart';
 
 class HabitsController extends ChangeNotifier {
   HabitsController({
     required this._repository,
+    NotificationService? notificationService,
     DateTime Function()? nowProvider,
-  }) : _nowProvider = nowProvider ?? DateTime.now;
+  }) : _notificationService =
+           notificationService ?? const NoopNotificationService(),
+       _nowProvider = nowProvider ?? DateTime.now;
 
   final HabitRepository _repository;
+  final NotificationService _notificationService;
   final DateTime Function() _nowProvider;
   final math.Random _random = math.Random();
 
@@ -120,6 +126,9 @@ class HabitsController extends ChangeNotifier {
     await load();
   }
 
+  Future<bool> requestNotificationPermission() =>
+      _notificationService.requestPermissions();
+
   Future<Habit> createHabit({
     required String title,
     String? twoMinuteRule,
@@ -127,6 +136,10 @@ class HabitsController extends ChangeNotifier {
     required List<int> scheduledWeekdays,
     required String colorKey,
     required String iconKey,
+    bool reminderEnabled = false,
+    int? reminderHour,
+    int? reminderMinute,
+    AppLocalizations? l10n,
   }) async {
     final now = _nowProvider();
     final cleanedTwoMinute = _cleanOptional(twoMinuteRule);
@@ -142,9 +155,13 @@ class HabitsController extends ChangeNotifier {
       iconKey: iconKey,
       createdAt: now,
       updatedAt: now,
+      reminderEnabled: reminderEnabled,
+      reminderHour: reminderEnabled ? reminderHour : null,
+      reminderMinute: reminderEnabled ? reminderMinute : null,
     );
 
     await _repository.saveHabit(habit);
+    await _syncHabitReminder(habit, l10n);
     _allHabits = [..._allHabits, habit];
     _safeNotify();
     return habit;
@@ -158,6 +175,10 @@ class HabitsController extends ChangeNotifier {
     required List<int> scheduledWeekdays,
     required String colorKey,
     required String iconKey,
+    bool reminderEnabled = false,
+    int? reminderHour,
+    int? reminderMinute,
+    AppLocalizations? l10n,
   }) async {
     final cleanedTwoMinute = _cleanOptional(twoMinuteRule);
     final cleanedStack = _cleanOptional(habitStackAnchor);
@@ -172,9 +193,14 @@ class HabitsController extends ChangeNotifier {
       colorKey: colorKey,
       iconKey: iconKey,
       updatedAt: _nowProvider(),
+      reminderEnabled: reminderEnabled,
+      reminderHour: reminderEnabled ? reminderHour : null,
+      reminderMinute: reminderEnabled ? reminderMinute : null,
+      clearReminderTime: !reminderEnabled,
     );
 
     await _repository.saveHabit(updated);
+    await _syncHabitReminder(updated, l10n);
     _allHabits = [
       for (final item in _allHabits)
         if (item.id == updated.id) updated else item,
@@ -184,6 +210,7 @@ class HabitsController extends ChangeNotifier {
   }
 
   Future<void> deleteHabit(String habitId) async {
+    await _notificationService.cancelHabitReminders(habitId);
     await _repository.deleteHabit(habitId);
     _allHabits = _allHabits.where((habit) => habit.id != habitId).toList();
     _allCompletions = _allCompletions
@@ -192,6 +219,17 @@ class HabitsController extends ChangeNotifier {
     _todayCompletions = Map<String, HabitCompletion>.from(_todayCompletions)
       ..remove(habitId);
     _safeNotify();
+  }
+
+  Future<void> _syncHabitReminder(Habit habit, AppLocalizations? l10n) async {
+    if (habit.hasActiveReminder && l10n != null) {
+      await _notificationService.scheduleHabitReminders(
+        habit: habit,
+        copy: HabitNotificationCopy.fromLocalizations(l10n: l10n, habit: habit),
+      );
+    } else {
+      await _notificationService.cancelHabitReminders(habit.id);
+    }
   }
 
   Future<CompletionUpdateResult> completeTwoMinute(String habitId) {

@@ -282,6 +282,56 @@
   "@habitFormIconLabel": {
     "description": "Section label for habit icon picker"
   },
+  "habitFormReminderSection": "Reminder",
+  "@habitFormReminderSection": {
+    "description": "Section header for habit reminder settings"
+  },
+  "habitFormReminderSwitchLabel": "Enable reminder",
+  "@habitFormReminderSwitchLabel": {
+    "description": "Toggle label to turn habit reminder on or off"
+  },
+  "habitFormReminderSwitchSubtitle": "Notify me on selected days of the week",
+  "@habitFormReminderSwitchSubtitle": {
+    "description": "Toggle subtitle explaining when notifications fire"
+  },
+  "habitFormReminderTimeLabel": "Reminder time",
+  "@habitFormReminderTimeLabel": {
+    "description": "Label for reminder time picker tile"
+  },
+  "habitFormReminderPermissionDenied": "Notification permission was denied. Enable notifications in system settings to receive reminders.",
+  "@habitFormReminderPermissionDenied": {
+    "description": "Warning message shown when notification permission is denied"
+  },
+  "notificationChannelName": "Habit reminders",
+  "@notificationChannelName": {
+    "description": "Android notification channel name"
+  },
+  "notificationChannelDescription": "Scheduled reminders for your daily habits",
+  "@notificationChannelDescription": {
+    "description": "Android notification channel description"
+  },
+  "notificationReminderTitle": "Time for your habit: {habitName}",
+  "@notificationReminderTitle": {
+    "description": "Local push notification title for a habit reminder",
+    "placeholders": {
+      "habitName": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationReminderBodyDefault": "Take a small step today — even 2 minutes count!",
+  "@notificationReminderBodyDefault": {
+    "description": "Default notification body when habit has no 2-minute rule"
+  },
+  "notificationReminderBodyTwoMinute": "Or start with 2 minutes: {rule}",
+  "@notificationReminderBodyTwoMinute": {
+    "description": "Notification body showing the habit's 2-minute rule",
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
   "weekdayShortMon": "Mon",
   "@weekdayShortMon": {
     "description": "Short label for Monday"
