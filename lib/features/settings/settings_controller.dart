@@ -1,6 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+enum AppThemePreference {
+  system('system'),
+  dayNight('day_night'),
+  light('light'),
+  dark('dark');
+
+  const AppThemePreference(this.storageValue);
+
+  final String storageValue;
+
+  static AppThemePreference fromStorage(String? value) {
+    for (final item in values) {
+      if (item.storageValue == value) return item;
+    }
+    return AppThemePreference.system;
+  }
+}
+
 enum AppLanguage {
   system('system'),
   uk('uk'),
@@ -27,49 +45,98 @@ enum AppLanguage {
 class SettingsController extends ChangeNotifier {
   SettingsController({
     this._preferences,
+    AppThemePreference? initialThemePreference,
     ThemeMode initialThemeMode = ThemeMode.system,
     AppLanguage initialLanguage = AppLanguage.system,
     bool initialOnboardingCompleted = false,
-  }) : _themeMode = initialThemeMode,
+    DateTime Function()? nowProvider,
+  }) : _themePreference =
+           initialThemePreference ?? _preferenceFromThemeMode(initialThemeMode),
        _language = initialLanguage,
-       _hasCompletedOnboarding = initialOnboardingCompleted;
+       _hasCompletedOnboarding = initialOnboardingCompleted,
+       _nowProvider = nowProvider ?? DateTime.now;
 
   static const String themeModeKey = 'settings_theme_mode';
   static const String languageKey = 'settings_language';
   static const String onboardingCompletedKey = 'onboarding_completed';
 
-  final SharedPreferences? _preferences;
+  /// Daytime (light theme) starts at 07:00 and lasts until 19:59.
+  static const int dayStartHour = 7;
 
-  ThemeMode _themeMode;
+  /// Nighttime (dark theme) starts at 20:00 and lasts until 06:59.
+  static const int nightStartHour = 20;
+
+  final SharedPreferences? _preferences;
+  final DateTime Function() _nowProvider;
+
+  AppThemePreference _themePreference;
   AppLanguage _language;
   bool _hasCompletedOnboarding;
 
-  ThemeMode get themeMode => _themeMode;
+  AppThemePreference get themePreference => _themePreference;
   AppLanguage get language => _language;
   Locale? get locale => _language.locale;
   bool get hasCompletedOnboarding => _hasCompletedOnboarding;
 
+  DateTime get currentTime => _nowProvider();
+
+  static bool isDaytime(DateTime time) =>
+      time.hour >= dayStartHour && time.hour < nightStartHour;
+
+  static DateTime nextBoundaryAfter(DateTime now) {
+    if (now.hour < dayStartHour) {
+      return DateTime(now.year, now.month, now.day, dayStartHour);
+    }
+    if (now.hour < nightStartHour) {
+      return DateTime(now.year, now.month, now.day, nightStartHour);
+    }
+    return DateTime(now.year, now.month, now.day + 1, dayStartHour);
+  }
+
+  /// Effective [ThemeMode] passed to [MaterialApp].
+  ThemeMode get themeMode => switch (_themePreference) {
+    AppThemePreference.system => ThemeMode.system,
+    AppThemePreference.light => ThemeMode.light,
+    AppThemePreference.dark => ThemeMode.dark,
+    AppThemePreference.dayNight =>
+      isDaytime(_nowProvider()) ? ThemeMode.light : ThemeMode.dark,
+  };
+
   static Future<SettingsController> create({
     SharedPreferences? preferences,
+    DateTime Function()? nowProvider,
   }) async {
     final prefs = preferences ?? await SharedPreferences.getInstance();
-    final savedTheme = _themeModeFromStorage(prefs.getString(themeModeKey));
+    final savedTheme = AppThemePreference.fromStorage(
+      prefs.getString(themeModeKey),
+    );
     final savedLanguage = AppLanguage.fromStorage(prefs.getString(languageKey));
     final savedOnboarding = prefs.getBool(onboardingCompletedKey) ?? false;
 
     return SettingsController(
       preferences: prefs,
-      initialThemeMode: savedTheme,
+      initialThemePreference: savedTheme,
       initialLanguage: savedLanguage,
       initialOnboardingCompleted: savedOnboarding,
+      nowProvider: nowProvider,
     );
   }
 
-  Future<void> setThemeMode(ThemeMode mode) async {
-    if (_themeMode == mode) return;
-    _themeMode = mode;
+  Future<void> setThemePreference(AppThemePreference preference) async {
+    if (_themePreference == preference) return;
+    _themePreference = preference;
     notifyListeners();
-    await _preferences?.setString(themeModeKey, _themeModeToStorage(mode));
+    await _preferences?.setString(themeModeKey, preference.storageValue);
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) {
+    return setThemePreference(_preferenceFromThemeMode(mode));
+  }
+
+  /// Re-evaluates the time-of-day theme when [AppThemePreference.dayNight] is active.
+  void refreshTimeOfDay() {
+    if (_themePreference != AppThemePreference.dayNight) return;
+    notifyListeners();
   }
 
   Future<void> setLanguage(AppLanguage language) async {
@@ -86,15 +153,10 @@ class SettingsController extends ChangeNotifier {
     await _preferences?.setBool(onboardingCompletedKey, true);
   }
 
-  static String _themeModeToStorage(ThemeMode mode) => switch (mode) {
-    ThemeMode.system => 'system',
-    ThemeMode.light => 'light',
-    ThemeMode.dark => 'dark',
-  };
-
-  static ThemeMode _themeModeFromStorage(String? value) => switch (value) {
-    'light' => ThemeMode.light,
-    'dark' => ThemeMode.dark,
-    _ => ThemeMode.system,
-  };
+  static AppThemePreference _preferenceFromThemeMode(ThemeMode mode) =>
+      switch (mode) {
+        ThemeMode.system => AppThemePreference.system,
+        ThemeMode.light => AppThemePreference.light,
+        ThemeMode.dark => AppThemePreference.dark,
+      };
 }

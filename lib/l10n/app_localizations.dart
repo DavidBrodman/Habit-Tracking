@@ -952,6 +952,18 @@ abstract class AppLocalizations {
   /// **'System'**
   String get settingsThemeSystem;
 
+  /// Option to automatically switch light/dark theme based on time of day
+  ///
+  /// In en, this message translates to:
+  /// **'Day / Night'**
+  String get settingsThemeDayNight;
+
+  /// Subtitle explaining day and night theme schedule
+  ///
+  /// In en, this message translates to:
+  /// **'Light 07:00–20:00 • Dark 20:00–07:00'**
+  String get settingsThemeDayNightSubtitle;
+
   /// Option for light theme
   ///
   /// In en, this message translates to:

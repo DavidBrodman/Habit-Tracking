@@ -699,6 +699,14 @@
   "@settingsThemeSystem": {
     "description": "Option to follow system theme"
   },
+  "settingsThemeDayNight": "Day / Night",
+  "@settingsThemeDayNight": {
+    "description": "Option to automatically switch light/dark theme based on time of day"
+  },
+  "settingsThemeDayNightSubtitle": "Light 07:00–20:00 • Dark 20:00–07:00",
+  "@settingsThemeDayNightSubtitle": {
+    "description": "Subtitle explaining day and night theme schedule"
+  },
   "settingsThemeLight": "Light",
   "@settingsThemeLight": {
     "description": "Option for light theme"

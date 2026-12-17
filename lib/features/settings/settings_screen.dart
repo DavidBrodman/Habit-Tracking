@@ -36,22 +36,37 @@ class SettingsScreen extends StatelessWidget {
                 _SettingsOptionTile(
                   icon: Icons.brightness_auto_rounded,
                   title: l10n.settingsThemeSystem,
-                  selected: settings.themeMode == ThemeMode.system,
-                  onTap: () => settings.setThemeMode(ThemeMode.system),
+                  selected:
+                      settings.themePreference == AppThemePreference.system,
+                  onTap: () =>
+                      settings.setThemePreference(AppThemePreference.system),
+                ),
+                const Divider(height: 1, indent: 16, endIndent: 16),
+                _SettingsOptionTile(
+                  icon: Icons.wb_twilight_rounded,
+                  title: l10n.settingsThemeDayNight,
+                  subtitle: l10n.settingsThemeDayNightSubtitle,
+                  selected:
+                      settings.themePreference == AppThemePreference.dayNight,
+                  onTap: () =>
+                      settings.setThemePreference(AppThemePreference.dayNight),
                 ),
                 const Divider(height: 1, indent: 16, endIndent: 16),
                 _SettingsOptionTile(
                   icon: Icons.light_mode_rounded,
                   title: l10n.settingsThemeLight,
-                  selected: settings.themeMode == ThemeMode.light,
-                  onTap: () => settings.setThemeMode(ThemeMode.light),
+                  selected:
+                      settings.themePreference == AppThemePreference.light,
+                  onTap: () =>
+                      settings.setThemePreference(AppThemePreference.light),
                 ),
                 const Divider(height: 1, indent: 16, endIndent: 16),
                 _SettingsOptionTile(
                   icon: Icons.dark_mode_rounded,
                   title: l10n.settingsThemeDark,
-                  selected: settings.themeMode == ThemeMode.dark,
-                  onTap: () => settings.setThemeMode(ThemeMode.dark),
+                  selected: settings.themePreference == AppThemePreference.dark,
+                  onTap: () =>
+                      settings.setThemePreference(AppThemePreference.dark),
                 ),
               ],
             ),
@@ -141,12 +156,14 @@ class _SettingsOptionTile extends StatelessWidget {
   const _SettingsOptionTile({
     required this.icon,
     required this.title,
+    this.subtitle,
     required this.selected,
     required this.onTap,
   });
 
   final IconData icon;
   final String title;
+  final String? subtitle;
   final bool selected;
   final VoidCallback onTap;
 
@@ -165,6 +182,7 @@ class _SettingsOptionTile extends StatelessWidget {
             ? TextStyle(color: colorScheme.primary, fontWeight: FontWeight.w600)
             : null,
       ),
+      subtitle: subtitle == null ? null : Text(subtitle!),
       trailing: Icon(
         selected
             ? Icons.radio_button_checked_rounded

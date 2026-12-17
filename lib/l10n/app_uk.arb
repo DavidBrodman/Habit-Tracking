@@ -142,6 +142,8 @@
   "settingsAppearanceSection": "Оформлення",
   "settingsThemeLabel": "Тема оформлення",
   "settingsThemeSystem": "Системна",
+  "settingsThemeDayNight": "День / Ніч",
+  "settingsThemeDayNightSubtitle": "Світла 07:00–20:00 • Темна 20:00–07:00",
   "settingsThemeLight": "Світла",
   "settingsThemeDark": "Темна",
   "settingsLanguageSection": "Мова",

@@ -762,4 +762,45 @@ void main() {
       expect(spyNotifications.canceledIds, contains(scheduledHabit.id));
     },
   );
+
+  testWidgets(
+    'Day / Night theme mode switches automatically from light to dark when night begins',
+    (WidgetTester tester) async {
+      var simulatedNow = DateTime(2026, 12, 17, 19, 59, 0);
+      final settingsController = SettingsController(
+        initialLanguage: AppLanguage.en,
+        initialOnboardingCompleted: true,
+        nowProvider: () => simulatedNow,
+      );
+
+      await tester.pumpWidget(
+        HabitSparkApp(
+          settingsController: settingsController,
+          habitRepository: _InMemoryHabitRepository(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Day / Night'));
+      await tester.pump();
+
+      expect(settingsController.themePreference, AppThemePreference.dayNight);
+      expect(
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+        ThemeMode.light,
+      );
+
+      // Advance time past 20:00 and let the scheduled boundary timer fire.
+      simulatedNow = DateTime(2026, 12, 17, 20, 0, 1);
+      await tester.pump(const Duration(minutes: 1, seconds: 2));
+
+      expect(
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+        ThemeMode.dark,
+      );
+    },
+  );
 }

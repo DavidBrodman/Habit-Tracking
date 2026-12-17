@@ -526,6 +526,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get settingsThemeSystem => 'Системна';
 
   @override
+  String get settingsThemeDayNight => 'День / Ніч';
+
+  @override
+  String get settingsThemeDayNightSubtitle =>
+      'Світла 07:00–20:00 • Темна 20:00–07:00';
+
+  @override
   String get settingsThemeLight => 'Світла';
 
   @override

@@ -518,6 +518,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsThemeSystem => 'System';
 
   @override
+  String get settingsThemeDayNight => 'Day / Night';
+
+  @override
+  String get settingsThemeDayNightSubtitle =>
+      'Light 07:00–20:00 • Dark 20:00–07:00';
+
+  @override
   String get settingsThemeLight => 'Light';
 
   @override
